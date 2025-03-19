@@ -6,4 +6,7 @@ return [
     App\Providers\JetstreamServiceProvider::class,
     App\Providers\AuthServiceProvider::class,
     App\Providers\MenuServiceProvider::class,
+    \App\Providers\MorphMapServiceProvider::class,
+    \App\Providers\LivewireComponentProvider::class,
+    \App\Providers\RepositoryServiceProvider::class
 ];

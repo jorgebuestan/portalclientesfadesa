@@ -31,5 +31,6 @@ class PermissionSeeder extends Seeder
             $permission();
         }
         $admin->syncPermissions(Permission::all()->pluck('id')->toArray());
+        Schema::enableForeignKeyConstraints();
     }
 }
