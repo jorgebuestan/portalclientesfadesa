@@ -1,0 +1,37 @@
+[
+    {
+        "name": "INICIO",
+        "icon": "fad fa-home",
+        "islabel": true
+    },
+    {
+        "url": "/dashboard",
+        "name": "Inicio",
+        "slug": "dashboard",
+        "icon": "fad fa-home",
+        "can": "",
+        "restringido": false,
+        "submenu": []
+    },
+    {
+        "name": "USUARIOS",
+        "icon": "fad fa-home",
+        "islabel": true
+    },
+    {
+        "url": "/users",
+        "name": "Usuarios",
+        "slug": "users",
+        "icon": "fad fa-users",
+        "can": "users.module",
+        "submenu": [
+            {
+                "url": "/users",
+                "route": "users.index",
+                "name": "Lista de usuarios",
+                "icon": "fad fa-tools",
+                "can": "users.index"
+            }
+        ]
+    }
+]

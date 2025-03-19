@@ -1,0 +1,35 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Role;
+use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
+
+class PermissionSeeder extends Seeder
+{
+    public array $permissions = [];
+    public function __construct()
+    {
+        $this->permissions = [];
+    }
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
+    public function run()
+    {
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+        Role::updateOrCreate(['name' => 'super-admin'], ['type' => 'admin', 'description' => 'Super Administrador']);
+        $admin = Role::updateOrCreate(['name' => 'administrador'], ['type' => 'admin', 'description' => 'Administrador']);
+        Schema::disableForeignKeyConstraints();
+        Permission::truncate();
+        foreach ($this->permissions as $permission) {
+            $permission();
+        }
+        $admin->syncPermissions(Permission::all()->pluck('id')->toArray());
+    }
+}

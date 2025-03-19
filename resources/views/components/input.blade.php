@@ -1,3 +1,19 @@
-@props(['disabled' => false])
-
-<input {{ $disabled ? 'disabled' : '' }} {!! $attributes->merge(['class' => 'border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm']) !!}>
+@props(['disabled' => false, 'error' => null, 'required' => false, 'label' => null])
+<div @class(['has-error' => $error && $errors->has($error)])>
+    @if ($label)
+        <x-label :required="$required">
+            {{ $label }}
+        </x-label>
+    @endif
+    <input {{ $disabled ? 'disabled' : '' }} {!! $attributes->merge([
+        'class' =>
+            'form-input disabled:pointer-events-none disabled:bg-[#eee] dark:disabled:bg-[#1b2e4b] disabled:cursor-not-allowed dark:disabled:cursor-not-allowed',
+    ]) !!}>
+    <div>
+        @if ($error)
+            @error($error)
+                <span class="text-danger">{{ __($message) }}</span>
+            @enderror
+        @endif
+    </div>
+</div>

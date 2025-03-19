@@ -1,1 +1,7 @@
-<input type="checkbox" {!! $attributes->merge(['class' => 'rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800']) !!}>
+@props(['disabled' => false, 'error' => null, 'required' => false, 'label' => null])
+<label class="inline-flex">
+    <input type="checkbox" {!! $attributes->merge(['class' => 'form-checkbox text-primary']) !!} />
+    @if ($label)
+        <span> {{ $label }}</span>
+    @endif
+</label>
