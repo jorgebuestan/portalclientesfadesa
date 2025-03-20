@@ -67,7 +67,7 @@
                                     'font-extrabold',
                                 ])
                                     @if ($column->hasSortable()) wire:click.prevent="sortBy('{{ $column->getFrom() }}')" @endif>
-                                    <div @class([...$class, 'flex items-center justify-center space-x-2'])>
+                                    <div @class([...$class, 'flex space-x-2'])>
                                         @if ($column->hasSortable())
                                             @include('components.ui._sort-icon', [
                                                 'field' => $column->getFrom(),

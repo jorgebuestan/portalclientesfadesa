@@ -18,6 +18,7 @@
         "laravolt/avatar": "^6.1",
         "livewire/livewire": "^3.0",
         "spatie/laravel-activitylog": "^4.10",
+        "spatie/laravel-data": "^4.14",
         "spatie/laravel-permission": "^6.16",
         "spatie/laravel-settings": "^3.4"
     },

@@ -16,6 +16,7 @@ class UserSeeder extends Seeder
         $users = User::factory()->createMany([
             [
                 'name' => 'Administrador',
+                'lastname' => 'Fadesa',
                 'username' => 'administrador',
                 'email' => 'admin@fadesa.com',
             ],
