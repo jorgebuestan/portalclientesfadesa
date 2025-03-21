@@ -30,6 +30,7 @@ class UserDTO extends Data
             'email' => $this->email,
             'phone' => $this->phone,
             'status' => $this->status,
+            'role_id' => $this->roleId
         ];
     }
 }

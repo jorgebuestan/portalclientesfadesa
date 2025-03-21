@@ -10,7 +10,6 @@ class UserCreateComponent extends Component
 {
     use WithEdit;
     use UseCreateUser;
-    public $cities = [];
     public function mount()
     {
         $this->editMode = false;

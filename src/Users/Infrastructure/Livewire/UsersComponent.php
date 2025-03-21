@@ -43,6 +43,17 @@ class UsersComponent extends DataTableComponent
             'roles'
         ];
     }
+    public function actions(): array
+    {
+        return [
+            Action::make('edit')
+                ->tooltip("Editar Usuario")
+                ->icon("fas fa-edit")
+                ->color("warning")
+                ->show(can('users.edit'))
+                ->url(fn($record): string => route('users.edit', $record->id)),
+        ];
+    }
     public function columns(): array
     {
         return [

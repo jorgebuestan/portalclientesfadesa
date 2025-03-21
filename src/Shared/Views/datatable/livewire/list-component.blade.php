@@ -81,7 +81,7 @@
                             @endif
                         @endforeach
                         @if (count($this->actions) > 0)
-                            <td></td>
+                            <th></th>
                         @endif
                     </tr>
                 </thead>

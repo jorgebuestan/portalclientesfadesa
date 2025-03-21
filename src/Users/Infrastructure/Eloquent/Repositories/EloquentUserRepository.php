@@ -25,9 +25,9 @@ class EloquentUserRepository extends EloquentRepositoryAbstract implements UserR
             ->find($user_id)
             ->assignRole($rol_id);
     }
-    public function assignRoleByName(int $user_id, string $roleName): void
+    public function assignRoleByName(int $user_id, string $roleId): void
     {
-        $role = Role::whereDescription($roleName)->pluck('id');
+        $role = Role::whereId($roleId)->pluck('id');
         $this->entity
             ->find($user_id)
             ->assignRole($role);
@@ -43,19 +43,17 @@ class EloquentUserRepository extends EloquentRepositoryAbstract implements UserR
         $model = $this->entity
             ->find($id);
         $model->update($data);
-        $role = Role::whereDescription($data['rol'])->pluck('id');
-
-        $this->syncRole($id, $role[0] ?? null);
+        $this->syncRole($id, $data['role_id']);
     }
-    public function syncRole(int $id, $rol_id)
+    public function syncRole(int $id, $rolId)
     {
-        $role = Role::whereId($rol_id)->first();
+        $role = Role::whereId($rolId)->first();
         if (is_null($role)) {
             throw new \Exception("No se encontro un rol con ese nombre", 500);
         }
         $user = $this->entity
             ->findOrFail($id);
-        $user->syncRoles([$rol_id]);
+        $user->syncRoles([$role->name]);
     }
     public function delete(int $id)
     {

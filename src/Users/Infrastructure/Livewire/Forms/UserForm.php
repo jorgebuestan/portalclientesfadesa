@@ -72,6 +72,7 @@ class UserForm extends Form
     }
     public function setUser(UserEntity $user)
     {
+        // dd($user);
         $this->id = $user->id;
         $this->name = $user->name;
         $this->lastname = $user->lastname;
@@ -79,13 +80,13 @@ class UserForm extends Form
         $this->email = $user->email;
         $this->phone = $user->phone;
         $this->status = $user->status;
+        $this->role_id = $user->roles ? $user->roles[0]?->getId() ?? null : null;
     }
     public function store()
     {
         $service = app(UserStoreService::class);
         $request =  $this->except(['id']);
         $request['password'] = bcrypt($request['password']);
-        $request['status'] = $this->status == 'A' ? 'A' : '';
         $data = UserDTO::from($request);
         $service->execute($data);
     }

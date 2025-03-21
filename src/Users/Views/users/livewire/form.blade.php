@@ -30,10 +30,10 @@
                         error="userForm.password" />
                 @endif
                 <x-select label="Rol" required wire:model='userForm.role_id' error="userForm.role_id"
-                    disabled="{{ $userForm->role_id === 'Super Administrador' }}">
+                    disabled="{{ $userForm->role_id === 1 }}">
                     <option value="" selected>-- Seleccionar --</option>
                     @foreach ($roles as $rolModel)
-                        <option value="{{ $rolModel['description'] }}">{{ $rolModel['description'] }}</option>
+                        <option value="{{ $rolModel['id'] }}">{{ $rolModel['description'] }}</option>
                     @endforeach
                 </x-select>
                 <x-select label="Estado" required wire:model='userForm.status' error="userForm.status">
