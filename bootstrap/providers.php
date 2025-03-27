@@ -8,5 +8,6 @@ return [
     App\Providers\MenuServiceProvider::class,
     \App\Providers\MorphMapServiceProvider::class,
     \App\Providers\LivewireComponentProvider::class,
-    \App\Providers\RepositoryServiceProvider::class
+    \App\Providers\RepositoryServiceProvider::class,
+    Hydrat\Laravel2FA\Laravel2FAServiceProvider::class,
 ];

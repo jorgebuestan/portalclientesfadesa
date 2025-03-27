@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Laravel\Fortify\Fortify;
+use Hydrat\Laravel2FA\TwoFactorAuth;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Actions\Fortify\CreateNewUser;
 use Illuminate\Support\ServiceProvider;
@@ -13,8 +15,11 @@ use Illuminate\Cache\RateLimiting\Limit;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use Illuminate\Support\Facades\RateLimiter;
-use App\Actions\Fortify\UpdateUserProfileInformation;
+use Laravel\Fortify\Contracts\LoginResponse;
 use Illuminate\Validation\ValidationException;
+use App\Actions\Fortify\UpdateUserProfileInformation;
+use Hydrat\Laravel2FA\Controllers\TwoFactorAuthController;
+use App\Http\Controllers\TwoFactorAuthController as TwoFactorAuthControllerAlias;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -23,7 +28,15 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->instance(TwoFactorAuthController::class, new TwoFactorAuthControllerAlias());
+        $this->app->instance(LoginResponse::class, new class implements LoginResponse
+        {
+            public function toResponse($request)
+            {
+                $user = Auth::user() ?? User::find($request->user()->id);
+                return TwoFactorAuth::getDriver()->trigger($request, $user);
+            }
+        });
     }
 
     /**
