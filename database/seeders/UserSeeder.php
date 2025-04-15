@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
@@ -20,6 +21,14 @@ class UserSeeder extends Seeder
                 'username' => 'administrador',
                 'email' => 'admin@fadesa.com',
             ],
+            [
+                'name' => 'Jorge',
+                'lastname' => 'Buestan',
+                'username' => 'jbuestan',
+                'email' => 'jorge.buestan.v@gmail.com',
+                'password' => Hash::make('password'),
+            ],
+
         ]);
         foreach ($users as $user) {
             $user->assignRole('super-admin');
