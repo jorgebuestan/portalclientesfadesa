@@ -1,0 +1,19 @@
+<?php
+
+namespace Src\Shared\Infrastructure\Permissions\Modules\Appointment;
+
+use Spatie\Permission\Models\Permission;
+use Src\Shared\Domain\Contracts\Permissions\InvokablePermission;
+
+class AppointmentSeeder implements InvokablePermission
+{
+    public function __invoke(?int $moduleId = null, ?int $permissionId = null)
+    {
+        Permission::updateOrCreate(['name' => 'appointment.module'], ['type' => 'usuarios', 'description' => 'Modulo de Citas']);
+        Permission::updateOrCreate(['name' => 'appointment.index'], ['type' => 'usuarios', 'description' => 'Lista de citas']);
+        Permission::updateOrCreate(['name' => 'appointment.create'], ['type' => 'usuarios', 'description' => 'Crear Cita']);
+        Permission::updateOrCreate(['name' => 'appointment.show'], ['type' => 'usuarios', 'description' => 'Ver Cita']);
+        Permission::updateOrCreate(['name' => 'appointment.edit'], ['type' => 'usuarios', 'description' => 'Editar Cita']);
+        Permission::updateOrCreate(['name' => 'appointment.delete'], ['type' => 'usuarios', 'description' => 'Eliminar Cita']);
+    }
+}

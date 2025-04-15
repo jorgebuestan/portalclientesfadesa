@@ -7,13 +7,20 @@ use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
+use Src\Shared\Infrastructure\Permissions\Modules\{
+    Appointment\AppointmentSeeder,
+    Setting\UseCustomerSeeder
+};
 
 class PermissionSeeder extends Seeder
 {
     public array $permissions = [];
     public function __construct()
     {
-        $this->permissions = [];
+        $this->permissions = [
+            new UseCustomerSeeder(),
+            new AppointmentSeeder(),
+        ];
     }
     /**
      * Run the database seeds.

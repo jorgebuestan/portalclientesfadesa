@@ -33,5 +33,26 @@
                 "can": "users.index"
             }
         ]
+    },
+    {
+        "name": "CLIENTES",
+        "icon": "fad fa-home",
+        "islabel": true
+    },
+    {
+        "url": "/appointment",
+        "name": "Citas",
+        "slug": "appointment",
+        "icon": "fad fa-calendar",
+        "can": "appointment.module",
+        "submenu": [
+            {
+                "url": "/appointment/create",
+                "route": "appointment.create",
+                "name": "Crear una cita",
+                "icon": "fad fa-tools",
+                "can": "appointment.create"
+            }
+        ]
     }
 ]
