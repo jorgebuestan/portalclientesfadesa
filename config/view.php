@@ -17,6 +17,7 @@ return [
         resource_path('views'),
         base_path('/src/Shared/Views'),
         base_path('/src/Users/Views'),
+        base_path('/src/Appointment/Views'),
     ],
 
     /*

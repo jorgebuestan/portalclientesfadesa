@@ -1,6 +1,14 @@
-@props(['disabled' => false, 'error' => null, 'required' => false, 'label' => null, 'inline' => false])
+@props([
+    'disabled' => false,
+    'error' => null,
+    'required' => false,
+    'label' => null,
+    'inline' => false,
+    'customEventName' => null,
+])
 <div x-data="{
     model: @entangle($attributes->wire('model')),
+    eventName: @js($attributes->wire('change')) ?? 'select2Change',
 }" x-init="select2 = $($refs.select)
     .select2({
         theme: 'tailwindcss-3',
@@ -23,6 +31,10 @@ select2.on('select2:unselect', (event) => {
 });
 $watch('model', (value) => {
     select2.val(value).trigger('change');
+    console.log(value, eventName);
+    $wire.dispatch(eventName.value, {
+        value: value
+    });
 });" class="w-full">
     @if ($label)
         <x-label :required="$required" @class(['w-1/3 my-auto md:text-right' => $inline])>

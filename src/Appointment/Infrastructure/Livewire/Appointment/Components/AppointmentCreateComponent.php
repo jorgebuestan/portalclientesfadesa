@@ -1,0 +1,33 @@
+<?php
+
+namespace Src\Appointment\Infrastructure\Livewire\Appointment\Components;
+
+use Livewire\Component;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
+use Src\Appointment\Infrastructure\Eloquent\Models\Platform\Platform;
+use Src\Appointment\Infrastructure\Livewire\Appointment\Forms\AppointmentForm;
+use Src\Appointment\Application\Services\Appointment\GetAllSlotAvailableService;
+use Src\Appointment\Infrastructure\Livewire\Appointment\Traits\{WithCity, WithLocation};
+
+#[Title('- Crear cita')]
+class AppointmentCreateComponent extends Component
+{
+    use WithCity, WithLocation;
+    public array $platforms = [];
+    public array $slots = [];
+    public AppointmentForm $appointmentForm;
+    public function render()
+    {
+        return view('appointments.livewire.create-component');
+    }
+    #[On('changeLocation')]
+    public function changeLocation($value)
+    {
+        $this->platforms = Platform::where('location_id', $value)->get()->toArray();
+    }
+    public function changeDate(GetAllSlotAvailableService $service)
+    {
+        $this->slots = $service->execute($this->appointmentForm->platform_id, $this->appointmentForm->date);
+    }
+}
