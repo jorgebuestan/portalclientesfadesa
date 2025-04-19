@@ -20,10 +20,15 @@
                 disabled="{{ $appointmentForm->platform_id == '' }}" wire:change='changeDate' />
             <div class="col-span-2">
                 <x-label>Seleccione horario</x-label>
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-4 gap-4">
                     @foreach ($slots as $time)
-                        <button type="button" class="rounded-full btn btn-outline-primary"
-                            wire:click='selectTime({{ $time }})'>{{ $time }}</button>
+                        <button @disabled($time['isOccupied']) @class([
+                            'rounded-full btn ',
+                            'bg-primary text-white' => $time['start'] == $appointmentForm->start_time,
+                            'bg-danger text-white' => $time['isOccupied'],
+                            'btn-outline-primary' => !$time['isOccupied'],
+                        ])
+                            wire:click='selectTime("{{ $time['start'] }}")'>{{ $time['start'] }}</button>
                     @endforeach
                     {{-- <button type="button" class="rounded-full btn btn-outline-primary">Primary</button> --}}
                 </div>

@@ -5,6 +5,7 @@ namespace Src\Appointment\Application\Services\Appointment;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Src\Appointment\Infrastructure\Eloquent\Models\Platform\Platform;
+use Src\Appointment\Infrastructure\Eloquent\Models\Appointment\Appointment;
 use Src\Appointment\Infrastructure\Eloquent\Models\Platform\PlatformSchedule;
 use Src\Appointment\Infrastructure\Eloquent\Models\Platform\PlatformWeeklySchedule;
 
@@ -13,7 +14,7 @@ class GetAllSlotAvailableService
     public function execute(int $platformId, string $date): array
     {
         $anden = Platform::findOrFail($platformId);
-        $slotMinutes = ($anden->slot_duration ?? 30) . ' minutes';
+        $slotMinutes = ($anden->slot_duration ?? 30);
 
         $parsedDate = Carbon::parse($date)->format('Y-m-d');
 
@@ -32,15 +33,27 @@ class GetAllSlotAvailableService
         }
 
         if ($schedules->isEmpty()) return [];
+        // 3. Obtener citas ocupadas
+        $appointments = Appointment::where('platform_id', $platformId)
+            ->where('date', $parsedDate)
+            ->get();
 
         $slots = [];
 
         foreach ($schedules as $schedule) {
             $start = Carbon::parse("{$parsedDate} {$schedule->start_time}");
             $end = Carbon::parse("{$parsedDate} {$schedule->end_time}");
-            $dates =  CarbonPeriod::create($start, $slotMinutes, $end);
-            foreach ($dates as $date) {
-                $slots[] = $date->format('H:i');
+            $dates =  CarbonPeriod::create($start, $slotMinutes . ' minutes', $end);
+            foreach ($dates as $datePeriod) {
+                $slots[] = [
+                    'start' => $datePeriod->format('H:i'),
+                    'end' => $datePeriod->addMinutes($slotMinutes)->format('H:i'),
+                    'isOccupied' => $appointments->contains(function ($appt) use ($datePeriod, $slotMinutes) {
+                        $apptStart = Carbon::parse("{$appt->date} {$appt->start_time}");
+                        $apptEnd = Carbon::parse("{$appt->date} {$appt->end_time}");
+                        return $datePeriod->lt($apptEnd) && $datePeriod->addMinutes($slotMinutes)->gt($apptStart);
+                    }),
+                ];
             }
         }
 
