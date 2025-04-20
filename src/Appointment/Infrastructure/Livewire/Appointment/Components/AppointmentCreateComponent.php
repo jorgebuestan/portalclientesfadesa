@@ -30,6 +30,7 @@ class AppointmentCreateComponent extends Component
     }
     public function changeDate(GetAllSlotAvailableService $service)
     {
+        $this->appointmentForm->reset('start_time');
         $this->slots = $service->execute($this->appointmentForm->platform_id, $this->appointmentForm->date);
     }
 
