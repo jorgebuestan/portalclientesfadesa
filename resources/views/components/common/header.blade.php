@@ -1,5 +1,5 @@
 <header class="z-40" :class="{ 'dark': $store.app.semidark && $store.app.menu === 'horizontal' }">
-    <div class="shadow-sm">
+    <div class="shadow-2xs">
         <div class="relative bg-white flex w-full items-center px-5 py-2.5 dark:bg-[#0e1726]">
             <div class="flex items-center justify-between horizontal-logo lg:hidden ltr:mr-2 rtl:ml-2">
                 <a href="/" class="flex items-center main-logo shrink-0">
@@ -19,7 +19,7 @@
                 </a>
             </div>
             <div x-data="header"
-                class="sm:flex-1 ltr:sm:ml-0 ltr:ml-auto sm:rtl:mr-0 rtl:mr-auto flex items-center space-x-1.5 lg:space-x-2 rtl:space-x-reverse dark:text-[#d0d2d6]">
+                class="sm:flex-1 sm:ltr:ml-0 ltr:ml-auto sm:rtl:mr-0 rtl:mr-auto flex items-center space-x-1.5 lg:space-x-2 rtl:space-x-reverse dark:text-[#d0d2d6]">
                 <div class="sm:ltr:mr-auto sm:rtl:ml-auto" x-data="{ search: false }" @click.outside="search = false">
                 </div>
                 <div>
@@ -72,7 +72,7 @@
                 @php
                     $user = Auth::user();
                 @endphp
-                <div class="flex-shrink-0 dropdown" x-data="dropdown" @click.outside="open = false">
+                <div class="shrink-0 dropdown" x-data="dropdown" @click.outside="open = false">
                     <a href="javascript:;" class="relative group" @click="toggle()">
                         @isset($user->fotoperfil)
                             <img src="{{ asset($user->fotoperfil) }}" class="w-8 h-8 rounded-full" alt="profile-image">
@@ -81,7 +81,7 @@
                         @endisset
                     </a>
                     <ul x-cloak x-show="open" x-transition x-transition.duration.300ms
-                        class="ltr:right-0 rtl:left-0 text-dark dark:text-white-dark top-11 !py-0 w-[330px] font-semibold dark:text-white-light/90">
+                        class="ltr:right-0 rtl:left-0 text-dark dark:text-white-dark top-11 py-0! w-[330px] font-semibold dark:text-white-light/90">
                         <li>
                             <div class="flex items-center px-4 py-4">
                                 <div class="flex-none">
@@ -126,7 +126,7 @@
                                 Inbox</a>
                         </li> --}}
                         <li class="border-t border-white-light dark:border-white-light/10">
-                            <a href="{{ route('logout') }}" class=" text-danger !py-3" @click="toggle"
+                            <a href="{{ route('logout') }}" class=" text-danger py-3!" @click="toggle"
                                 onclick="event.preventDefault();    document.getElementById('logout-form').submit();">
                                 <svg class="w-4.5 h-4.5 ltr:mr-2 rtl:ml-2 rotate-90" width="18" height="18"
                                     viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

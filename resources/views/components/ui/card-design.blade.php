@@ -1,7 +1,7 @@
 @props(['title', 'description', 'icon'])
 <div class="divide-y divide-gray-900/10">
     <div class="grid grid-cols-1 py-10 gap-y-8 md:grid-cols-3">
-        <div class="py-4 rounded-tr-none rounded-br-none shadow bg-primary-10/40 panel dark:bg-black dark:shadow">
+        <div class="py-4 rounded-tr-none rounded-br-none shadow-xs bg-primary-10/40 panel dark:bg-black dark:shadow-xs">
             <i @class(['text-primary text-8xl', $icon])></i>
             <h5 class="mb-2 text-xl font-extrabold tracking-tight text-gray-900 dark:text-white">{{ $title }}
             </h5>

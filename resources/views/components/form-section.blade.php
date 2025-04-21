@@ -16,7 +16,7 @@
 
             @if (isset($actions))
                 <div
-                    class="flex items-center justify-end px-4 py-3 shadow bg-gray-50 dark:bg-gray-800 text-end sm:px-6 sm:rounded-bl-md sm:rounded-br-md">
+                    class="flex items-center justify-end px-4 py-3 shadow-xs bg-gray-50 dark:bg-gray-800 text-end sm:px-6 sm:rounded-bl-md sm:rounded-br-md">
                     {{ $actions }}
                 </div>
             @endif

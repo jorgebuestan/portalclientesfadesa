@@ -17,7 +17,7 @@
 <div x-data="{ show: @entangle($attributes->wire('model')).live, toggle() { this.show = !this.show } }" @if (!$static)
     x-on:close.stop="show = false" x-on:keydown.escape.window="show = false"
     @endif x-show="show"
-    id="{{ $id }}" class="fixed inset-0 bg-[black]/60 z-[999] overflow-y-auto" style="display: none;">
+    id="{{ $id }}" class="fixed inset-0 bg-[black]/60 z-999 overflow-y-auto" style="display: none;">
     <div x-show="show" class="fixed inset-0 transition-all transform"
         @if (!$static) x-on:click="show = false" @endif x-transition:enter="ease-out duration-300"
         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"

@@ -25,10 +25,10 @@ abstract class StatsBaseComponent extends Component implements StatsInterface
                     <div class="absolute flex items-center justify-center p-3 bg-gray-300 rounded-md size-10">
                         <i class="text-white text-md"></i>
                     </div>
-                    <p class="h-4 ml-16 text-sm font-medium text-gray-500 truncate bg-gray-300 rounded"></p>
+                    <p class="h-4 ml-16 text-sm font-medium text-gray-500 truncate bg-gray-300 rounded-xs"></p>
                 </dt>
                 <dd class="flex items-baseline my-2 ml-16 sm:pb-2">
-                    <p class="w-1/5 h-6 text-2xl font-semibold text-gray-900 bg-gray-300 rounded dark:text-white"></p>
+                    <p class="w-1/5 h-6 text-2xl font-semibold text-gray-900 bg-gray-300 rounded-xs dark:text-white"></p>
                 </dd>
             </div>
            @endfor

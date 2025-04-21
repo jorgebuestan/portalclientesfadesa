@@ -2,7 +2,7 @@
     <x-slot:title> - Iniciar Sesión</x-slot:title>
     <div class="flex min-h-screen">
         <div
-            class="flex-col items-center justify-center hidden w-1/2 min-h-screen p-4 text-white bg-gradient-to-t to-primary-10 from-primary-30 lg:flex dark:text-black">
+            class="flex-col items-center justify-center hidden w-1/2 min-h-screen p-4 text-white bg-linear-to-t to-primary-10 from-primary-30 lg:flex dark:text-black">
             <div class="w-full mx-auto mb-5">
                 <img src="{{ asset('/assets/images/logotipo.png') }}" alt="img-login"
                     class="lg:max-w-[370px] xl:max-w-[500px] mx-auto" />

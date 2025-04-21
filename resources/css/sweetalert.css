@@ -7,7 +7,7 @@ body.swal2-toast-shown .swal2-container.toast {
     justify-content: center;
     padding: 20px !important;
     box-sizing: border-box;
-    @apply rounded-2xl !important;
+    @apply rounded-2xl!;
 
 }
 
@@ -24,7 +24,7 @@ body.swal2-toast-shown .swal2-container.toast {
     margin: 0px !important;
     width: 100%;
     font-size: 24px;
-    @apply ltr:!pr-10 rtl:!pl-10 text-primary font-extrabold;
+    @apply ltr:pr-10! rtl:pl-10! text-primary font-extrabold;
 }
 
 .swal2-popup .swal2-styled {
@@ -65,7 +65,7 @@ body.swal2-toast-shown .swal2-container.toast {
     margin: 0 !important;
     color: #e95f2b;
     font-weight: 300;
-    @apply ltr:!pr-10 rtl:!pl-10;
+    @apply ltr:pr-10! rtl:pl-10!;
 }
 
 .swal2-popup .swal2-close {
@@ -174,14 +174,14 @@ body.swal2-toast-shown .swal2-container.toast {
     text-align: center;
     box-shadow: 0px 3px 25px 0px rgba(113, 106, 202, 0.2);
     text-align: center;
-    @apply border-primary !important;
+    @apply border-primary!;
 }
 
 .dark .swal2-icon.swal2-question,
 .dark .swal2-icon.swal2-info,
 .dark .swal2-icon.swal2-warning,
 .dark .swal2-icon.swal2-error {
-    @apply border-2 !important;
+    @apply border-2!;
 }
 
 .swal2-iconswal2-success [class^='swal2-success-line'][class$='tip'] {
@@ -254,7 +254,7 @@ body.swal2-toast-shown .swal2-container.toast {
     font-size: 5.75rem !important;
 }
 .swal2-icon-content {
-    @apply text-primary !important;
+    @apply text-primary!;
 }
 .swal2-show {
     -webkit-animation: swal2-show 0.3s;
@@ -280,11 +280,11 @@ body.swal2-toast-shown .swal2-container.toast {
 }
 
 .sweet-alerts.swal2-popup .swal2-html-container {
-    @apply !mt-4 !px-0;
+    @apply mt-4! px-0!;
 }
 
 .sweet-alerts.swal2-popup .swal2-title {
-    @apply ltr:!pr-6 rtl:!pl-6;
+    @apply ltr:pr-6! rtl:pl-6!;
 }
 
 .swal2-popup.swal2-toast .swal2-success [class^='swal2-success-circular-line'] {

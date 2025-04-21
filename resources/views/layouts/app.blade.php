@@ -43,7 +43,7 @@
 
     <!-- screen loader -->
     <div
-        class="screen_loader fixed inset-0 bg-[#fafafa] dark:bg-[#060818] z-[60] grid place-content-center animate__animated animate__pulse">
+        class="screen_loader fixed inset-0 bg-[#fafafa] dark:bg-[#060818] z-60 grid place-content-center animate__animated animate__pulse">
         <img class="flex-none w-80" src="{{ asset('/assets/images/logotipo.png') }}" alt="image" />
     </div>
 

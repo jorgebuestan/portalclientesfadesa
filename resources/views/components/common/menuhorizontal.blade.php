@@ -12,7 +12,7 @@
                         class="ltr:pl-3 rtl:pr-3 text-white dark:text-[#506690] dark:group-hover:text-white-dark">{{ $menu->name }}</span>
                 </div>
                 <div class="text-white rtl:rotate-180"
-                    :class="{ '!rotate-90': activeDropdown === '{{ $menu->slug }}' }">
+                    :class="{ 'rotate-90!': activeDropdown === '{{ $menu->slug }}' }">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
                         xmlns="http://www.w3.org/2000/svg">
                         <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"

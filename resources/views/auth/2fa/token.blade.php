@@ -2,7 +2,7 @@
     <x-slot:title> - Verificación de 2FA</x-slot:title>
     <div class="flex min-h-screen">
         <div
-            class="flex-col items-center justify-center hidden w-1/2 min-h-screen p-4 text-white bg-gradient-to-t to-primary-10 from-primary-30 lg:flex dark:text-black">
+            class="flex-col items-center justify-center hidden w-1/2 min-h-screen p-4 text-white bg-linear-to-t to-primary-10 from-primary-30 lg:flex dark:text-black">
             <div class="w-full mx-auto mb-5">
                 <img src="{{ asset('/assets/images/logotipo.png') }}" alt="img-login"
                     class="lg:max-w-[370px] xl:max-w-[500px] mx-auto" />
@@ -18,14 +18,14 @@
         <div class="relative flex items-center justify-center w-full lg:w-1/2">
             <div class="w-[450px] p-5 md:p-10">
                 @session('status')
-                    <div class="flex items-center p-3.5 rounded text-primary bg-primary-light dark:bg-primary-dark-light">
+                    <div class="flex items-center p-3.5 rounded-xs text-primary bg-primary-light dark:bg-primary-dark-light">
                         <span class="ltr:pr-2 rtl:pl-2">
                             {{ $value }}</span>
                     </div>
                 @endsession
                 @if (session()->has('error'))
                     <div
-                        class="flex items-center p-3.5 rounded text-primary bg-primary-light dark:bg-primary-dark-light">
+                        class="flex items-center p-3.5 rounded-xs text-primary bg-primary-light dark:bg-primary-dark-light">
                         <span class="ltr:pr-2 rtl:pl-2">
                             {!! session()->get('error') !!}</span>
                     </div>
