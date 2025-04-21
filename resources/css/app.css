@@ -65,12 +65,12 @@
   }
 }
 
-@utility dark {
-  &body {
+body {
+&.dark {
     @apply bg-[#060818];
   }
 
-  .horizontal & .nav-item a div:first-child svg {
+  &.horizontal & .nav-item a div:first-child svg {
     @apply text-white/50;
   }
 
@@ -251,9 +251,7 @@ hover:text-white dark:text-gray-400 hover:before:bg-white! ltr:before:mr-2 rtl:b
   .collapsible-vertical.toggle-sidebar & {
     @apply ltr:left-0 rtl:right-0;
   }
-  .collapsible-vertical.toggle-sidebar & {
-    @apply lg:w-[260px];
-  }
+
   .collapsible-vertical.toggle-sidebar & .nav-item > a {
     @apply w-auto;
   }
@@ -467,9 +465,6 @@ hover:text-white dark:text-gray-400 hover:before:bg-white! ltr:before:mr-2 rtl:b
   }
 }
 @utility main-container {
-  & .main-content {
-    @apply transition-all duration-300 lg:ltr:ml-[260px] lg:rtl:mr-[260px];
-  }
   .horizontal & .main-content {
     @apply ltr:ml-0 rtl:mr-0;
   }
@@ -615,9 +610,6 @@ hover:text-white dark:text-gray-400 hover:before:bg-white! ltr:before:mr-2 rtl:b
 }
 @utility collapsible-vertical {
   /* Collapsible vertical layouts */
-  & .sidebar {
-    @apply hover:w-[260px] ltr:-left-[260px] rtl:-right-[260px] lg:w-[70px] lg:ltr:left-0 lg:rtl:right-0;
-  }
   &.toggle-sidebar .sidebar {
     @apply ltr:left-0 rtl:right-0;
   }
@@ -642,9 +634,6 @@ hover:text-white dark:text-gray-400 hover:before:bg-white! ltr:before:mr-2 rtl:b
   }
   &.toggle-sidebar .sidebar .sub-menu {
     @apply block;
-  }
-  & .main-content {
-    @apply lg:w-[calc(100%-70px)] lg:ltr:ml-[70px] lg:rtl:mr-[70px];
   }
   & .sidebar .collapse-icon {
     @apply transition-opacity duration-300 lg:opacity-0;
@@ -833,7 +822,7 @@ hover:text-white dark:text-gray-400 hover:before:bg-white! ltr:before:mr-2 rtl:b
     @apply border-success bg-success/[0.08] text-success placeholder-success/70 focus:border-success;
   }
 }
-@utility form-select {
+ .form-select {
   @apply w-full rounded-md border border-[#e0e6ed] bg-white px-4 py-2 text-sm font-semibold text-black outline-hidden! focus:border-primary focus:ring-transparent dark:border-[#17263c] dark:bg-[#121e32] dark:text-white-dark dark:focus:border-primary;
 
   .has-error & {
@@ -888,9 +877,7 @@ hover:text-white dark:text-gray-400 hover:before:bg-white! ltr:before:mr-2 rtl:b
     @apply border-danger bg-danger/[0.08] text-danger placeholder-danger/70 focus:border-danger;
   }
 
-  & .form-select {
-    @apply border-danger bg-danger/[0.08] text-danger placeholder-danger/70 focus:border-danger;
-  }
+
 
   & .form-multiselect {
     @apply border-danger bg-danger/[0.08] text-danger placeholder-danger/70 focus:border-danger;
@@ -1024,9 +1011,7 @@ hover:text-white dark:text-gray-400 hover:before:bg-white! ltr:before:mr-2 rtl:b
     @apply border-success bg-success/[0.08] text-success placeholder-success/70 focus:border-success;
   }
 
-  & .form-select {
-    @apply border-success bg-success/[0.08] text-success placeholder-success/70 focus:border-success;
-  }
+
 
   & .form-multiselect {
     @apply border-success bg-success/[0.08] text-success placeholder-success/70 focus:border-success;
