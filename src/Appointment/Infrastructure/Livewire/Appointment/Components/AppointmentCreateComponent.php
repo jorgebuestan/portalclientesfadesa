@@ -25,11 +25,15 @@ class AppointmentCreateComponent extends Component
     public function changeLocation($value)
     {
         $this->platforms = Platform::where('location_id', $value)->get()->toArray();
-        $this->appointmentForm->reset('platform_id', 'date', 'start_time');
+        $this->appointmentForm->reset('platform_id',  'start_time');
         $this->slots = [];
     }
+    #[On('changeDate')]
     public function changeDate(GetAllSlotAvailableService $service)
     {
+        if ($this->appointmentForm->platform_id == '') {
+            return;
+        }
         $this->appointmentForm->reset('start_time');
         $this->slots = $service->execute($this->appointmentForm->platform_id, $this->appointmentForm->date);
     }

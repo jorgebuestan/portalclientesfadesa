@@ -10,15 +10,19 @@
                 @endforeach
             </x-select2>
             <x-select label="Seleccione anden" id="andemForm" required wire:model.live="appointmentForm.platform_id"
-                error="appointmentForm.platform_id">
+                wire:change='changeDate' error="appointmentForm.platform_id">
                 <option value="" selected>-- Seleccionar --</option>
                 @foreach ($platforms as $platform)
                     <option value="{{ $platform['id'] }}">{{ $platform['name'] }}</option>
                 @endforeach
             </x-select>
-            <x-input wire:model="appointmentForm.date" label="Selecione fecha" type="date"
-                disabled="{{ $appointmentForm->platform_id == '' }}" wire:change='changeDate' />
-            <div class="col-span-2">
+            <x-input wire:model="appointmentForm.date" label="Selecione fecha" type="date" disabled
+                wire:change='changeDate' />
+            <div>
+                <x-ui.datepicker model="appointmentForm.date" wire:change='changeDate'
+                    label="Seleccione fecha"></x-ui.datepicker>
+            </div>
+            <div class="md:col-span-2">
                 <x-label>Seleccione horario</x-label>
                 <div class="grid grid-cols-4 gap-4">
                     @foreach ($slots as $time)
@@ -43,7 +47,7 @@
                 placeholder="Ingrese SKU cliente" />
             <x-input wire:model="appointmentForm.market" label="Mercado" error="appointmentForm.market"
                 placeholder="Mercado" />
-            <div class="col-span-3">
+            <div class="md:col-span-3">
                 <x-input wire:model="appointmentForm.description" label="Descripción"
                     error="appointmentForm.description" placeholder="Descripción" />
             </div>
