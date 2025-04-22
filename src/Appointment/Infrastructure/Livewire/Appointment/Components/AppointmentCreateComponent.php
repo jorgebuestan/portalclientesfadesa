@@ -27,6 +27,7 @@ class AppointmentCreateComponent extends Component
         $this->platforms = Platform::where('location_id', $value)->get()->toArray();
         $this->appointmentForm->reset('platform_id',  'start_time');
         $this->slots = [];
+        // $this->dispatch('disabled-date', false);
     }
     #[On('changeDate')]
     public function changeDate(GetAllSlotAvailableService $service)

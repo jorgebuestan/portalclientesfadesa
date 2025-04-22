@@ -10,7 +10,7 @@
                 @endforeach
             </x-select2>
             <x-select label="Seleccione anden" id="andemForm" required wire:model.live="appointmentForm.platform_id"
-                wire:change='changeDate' error="appointmentForm.platform_id">
+                wire:change="$dispatch('disabled-date', { disabled: false })" error="appointmentForm.platform_id">
                 <option value="" selected>-- Seleccionar --</option>
                 @foreach ($platforms as $platform)
                     <option value="{{ $platform['id'] }}">{{ $platform['name'] }}</option>
@@ -20,7 +20,7 @@
                 wire:change='changeDate' />
             <div>
                 <x-ui.datepicker model="appointmentForm.date" wire:change='changeDate'
-                    label="Seleccione fecha"></x-ui.datepicker>
+                    enabled="appointmentForm.platform_id" label="Seleccione fecha"></x-ui.datepicker>
             </div>
             <div class="md:col-span-2">
                 <x-label>Seleccione horario</x-label>
