@@ -34,7 +34,9 @@ class GetAllSlotAvailableService
 
         if ($schedules->isEmpty()) return [];
         // 3. Obtener citas ocupadas
-        $appointments = Appointment::where('platform_id', $platformId)
+        $appointments = Appointment::query()
+            ->select('date', 'start_time', 'end_time')
+            ->where('platform_id', $platformId)
             ->where('date', $parsedDate)
             ->get();
 
@@ -47,16 +49,16 @@ class GetAllSlotAvailableService
             foreach ($dates as $datePeriod) {
                 $slots[] = [
                     'start' => $datePeriod->format('H:i'),
-                    'end' => $datePeriod->addMinutes($slotMinutes)->format('H:i'),
+                    'end' => $datePeriod->clone()->addMinutes($slotMinutes)->format('H:i'),
+                    'blocked' => now()->diffInHours($datePeriod) < 3,
                     'isOccupied' => $appointments->contains(function ($appt) use ($datePeriod, $slotMinutes) {
                         $apptStart = Carbon::parse("{$appt->date} {$appt->start_time}");
                         $apptEnd = Carbon::parse("{$appt->date} {$appt->end_time}");
-                        return $datePeriod->lt($apptEnd) && $datePeriod->addMinutes($slotMinutes)->gt($apptStart);
+                        return $datePeriod->lt($apptEnd) && $datePeriod->clone()->addMinutes($slotMinutes)->gt($apptStart);
                     }),
                 ];
             }
         }
-
         return $slots;
     }
 }

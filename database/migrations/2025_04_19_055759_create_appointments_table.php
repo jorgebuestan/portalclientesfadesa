@@ -18,6 +18,16 @@ return new class extends Migration
             $table->date('date');
             $table->time('start_time');
             $table->time('end_time');
+            $table->string('purchase_order', 20)->nullable();
+            $table->string('sku_customer')->nullable();
+            $table->string('market')->nullable();
+            $table->text('description')->nullable();
+            $table->string('transport_company')->nullable();
+            $table->string('driver_name')->nullable();
+            $table->string('driver_document')->nullable();
+            $table->string('plate')->nullable();
+            $table->json('products')->nullable();
+            $table->longText('observations')->nullable();
             $table->string('status')->default('pendiente');
             $table->timestamps();
         });

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 
 abstract class EloquentRepositoryAbstract implements RepositoryInterface, CriteriaInterface
 {
-    protected $entity;
+    protected Model $entity;
     protected $mapper;
 
     public function __construct()

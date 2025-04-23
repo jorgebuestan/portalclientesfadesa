@@ -4,6 +4,7 @@
     'format' => 'Y-m-d',
     'inline' => true,
     'disabledEventName' => 'disabled-date',
+    'minDate' => null,
 ])
 <div wire:ignore x-data="{
     eventName: @js($attributes->wire('change')) ?? 'selectedDate',
@@ -15,6 +16,7 @@
         disabled
     ],
     dateFormat: '{{ $format }}',
+    minDate: '{{ $minDate }}',
     @if($inline)
     inline: true,
     @endif defaultDate: '{{ old($model, data_get($this, $model)) }}',
