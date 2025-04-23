@@ -71,7 +71,7 @@ class AppointmentCreateComponent extends Component
                 ->position('top-end')
                 ->show();
             DB::commit();
-            // $this->redirectRoute('appointments.index');
+            $this->redirectRoute('appointment.me');
         } catch (AppointmentOccupiedException $th) {
             DB::rollBack();
             LivewireAlert::title($th->getMessage())
