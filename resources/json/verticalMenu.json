@@ -52,6 +52,13 @@
                 "name": "Crear una cita",
                 "icon": "fad fa-tools",
                 "can": "appointment.create"
+            },
+            {
+                "url": "/appointment/me",
+                "route": "appointment.me",
+                "name": "Mis citas",
+                "icon": "fad fa-tools",
+                "can": "appointment.me"
             }
         ]
     }
