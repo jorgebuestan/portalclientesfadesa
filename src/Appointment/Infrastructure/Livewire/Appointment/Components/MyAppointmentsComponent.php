@@ -61,6 +61,12 @@ class MyAppointmentsComponent extends DataTableComponent
     public function actions(): array
     {
         return [
+            Action::make('Editar Turno')
+                ->tooltip("Editar Turno")
+                ->icon("fas fa-edit")
+                ->color("warning")
+                ->show(fn($record): bool => can('appointment.edit') && $record->status == 'pendiente')
+                ->url(fn(Appointment $record): string => route('appointment.edit', $record->id)),
             Action::make('Eliminar Turno')
                 ->tooltip("Eliminar Turno")
                 ->icon("fas fa-trash")

@@ -3,31 +3,33 @@
         icon="fad fa-calendar-check">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <x-select2 label="Seleccione localidad" id="locationSelect" required wire:model="appointmentForm.location_id"
-                wire:change='changeLocation' error="appointmentForm.location_id">
+                :disabled="$editMode" wire:change='changeLocation' error="appointmentForm.location_id">
                 <option value="" selected>-- Seleccionar --</option>
                 @foreach ($locations as $location)
                     <option value="{{ $location->id }}">{{ $location->city->name }} - {{ $location->name }}</option>
                 @endforeach
             </x-select2>
             <x-select label="Seleccione anden" id="andemForm" required wire:model.live="appointmentForm.platform_id"
-                wire:change="$dispatch('disabled-date', { disabled: false })" error="appointmentForm.platform_id">
+                :disabled="$editMode" wire:change="$dispatch('disabled-date', { disabled: false })"
+                error="appointmentForm.platform_id">
                 <option value="" selected>-- Seleccionar --</option>
                 @foreach ($platforms as $platform)
                     <option value="{{ $platform['id'] }}">{{ $platform['name'] }}</option>
                 @endforeach
             </x-select>
-            <x-input wire:model="appointmentForm.date" label="Selecione fecha" type="date" disabled
-                error="appointmentForm.date" wire:change='changeDate' />
-            <div>
-                <x-ui.datepicker model="appointmentForm.date" wire:change='changeDate'
-                    min-date="{{ now()->format('Y-m-d') }}" enabled="appointmentForm.platform_id"
-                    label="Seleccione fecha"></x-ui.datepicker>
-            </div>
+            <x-input wire:model="appointmentForm.date" label="Fecha selecionada" type="text"
+                placeholder="Fecha selecionada" disabled error="appointmentForm.date" wire:change='changeDate' />
+            @if (!$editMode)
+                <div>
+                    <x-ui.datepicker model="appointmentForm.date" wire:change='changeDate'
+                        min-date="{{ now()->format('Y-m-d') }}" label="Seleccione fecha"></x-ui.datepicker>
+                </div>
+            @endif
             <div class="md:col-span-2">
                 <x-label>Seleccione horario</x-label>
                 <div class="grid grid-cols-4 gap-4">
                     @foreach ($slots as $time)
-                        <button @disabled($time['isOccupied'] || $time['blocked']) @class([
+                        <button @disabled($time['isOccupied'] || $time['blocked'] || $editMode) @class([
                             'rounded-full btn ',
                             'bg-primary text-white' => $time['start'] == $appointmentForm->start_time,
                             'bg-danger text-white' => $time['isOccupied'],
@@ -142,6 +144,9 @@
             deleteProduct(index) {
                 this.products.splice(index, 1)
             }
-        }))
+        }));
+        $wire.on('disabled-date', (data) => {
+            console.log(data);
+        });
     </script>
 @endscript

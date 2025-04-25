@@ -5,10 +5,11 @@
     'inline' => true,
     'disabledEventName' => 'disabled-date',
     'minDate' => null,
+    'disabled' => true,
 ])
 <div wire:ignore x-data="{
     eventName: @js($attributes->wire('change')) ?? 'selectedDate',
-    disabled: true
+    disabled: @js($disabled),
 }" x-init="const calendar = flatpickr($refs.input, {
     locale: 'es',
     disable: [
@@ -19,7 +20,7 @@
     minDate: '{{ $minDate }}',
     @if($inline)
     inline: true,
-    @endif defaultDate: '{{ old($model, data_get($this, $model)) }}',
+    @endif defaultDate: $wire.get('{{ $model }}'),
     onChange: function(selectedDates, dateStr) {
         @this.set('{{ $model }}', dateStr);
         @this.dispatch(eventName.value, { date: dateStr });
@@ -30,5 +31,5 @@ $wire.on('{{ $disabledEventName }}', (data) => {
     calendar.redraw();
 });">
     <input x-ref="input" type="text" class="{{ $inline ? 'hidden' : 'border p-2 rounded w-full' }}"
-        placeholder="{{ $placeholder }}" value="{{ old($model, data_get($this, $model)) }}" />
+        placeholder="{{ $placeholder }}" value="{{ $model }}" />
 </div>

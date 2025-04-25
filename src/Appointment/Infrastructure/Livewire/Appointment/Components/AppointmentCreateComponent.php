@@ -20,6 +20,7 @@ class AppointmentCreateComponent extends Component
     use WithCity, WithLocation;
     public array $platforms = [];
     public array $slots = [];
+    public bool $editMode = false;
     public AppointmentForm $appointmentForm;
     public function render()
     {
