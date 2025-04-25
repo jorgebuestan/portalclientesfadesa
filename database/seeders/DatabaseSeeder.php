@@ -5,6 +5,9 @@ namespace Database\Seeders;
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Src\Appointment\Infrastructure\Database\Seeders\CitySeeder;
+use Src\Appointment\Infrastructure\Database\Seeders\LocationSeeder;
+use Src\Appointment\Infrastructure\Database\Seeders\PlatformSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,5 +23,16 @@ class DatabaseSeeder extends Seeder
         //     'name' => 'Test User',
         //     'email' => 'test@example.com',
         // ]);
+        $this->call([
+            CitySeeder::class,
+        ]);
+
+        $this->call([
+            LocationSeeder::class,
+        ]); 
+        
+        $this->call([
+            PlatformSeeder::class,
+        ]);
     }
 }

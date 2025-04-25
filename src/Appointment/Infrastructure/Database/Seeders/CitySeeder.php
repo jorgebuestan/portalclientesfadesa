@@ -13,6 +13,15 @@ class CitySeeder extends Seeder
      */
     public function run(): void
     {
-        City::factory(2)->create();
+        //City::factory(2)->create();
+        $ciudades = [
+            ['name' => 'Guayaquil', 'status' => 'activo'],
+            ['name' => 'Quito', 'status' => 'inactivo'],
+            ['name' => 'Manta', 'status' => 'activo'],
+            ['name' => 'Bogota', 'status' => 'activo'],
+            ['name' => 'Lima', 'status' => 'inactivo'],
+        ];
+
+        City::factory()->createMany($ciudades);
     }
 }

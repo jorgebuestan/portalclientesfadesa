@@ -13,6 +13,45 @@ class LocationSeeder extends Seeder
      */
     public function run(): void
     {
-        Location::factory(2)->create();
+        //Location::factory(2)->create();
+        $localidades = [
+            [
+                'name' => 'Fadesa Gye', 
+                'city_id' => 1,
+                'status' => 'activo'
+            ],
+            [
+                'name' => 'Fadesa Plasticos', 
+                'city_id' => 1,
+                'status' => 'activo'
+            ],
+            [
+                'name' => 'Ecuabarnices', 
+                'city_id' => 1,
+                'status' => 'activo'
+            ],
+            [
+                'name' => 'Fadesa Quito', 
+                'city_id' => 2,
+                'status' => 'activo'
+            ],
+            [
+                'name' => 'Fadesa Manta', 
+                'city_id' => 3,
+                'status' => 'activo'
+            ],
+            [
+                'name' => 'Fadesa Colombia', 
+                'city_id' => 4,
+                'status' => 'activo'
+            ],
+            [
+                'name' => 'Fadesa Peru', 
+                'city_id' => 5,
+                'status' => 'activo'
+            ], 
+        ];
+
+        Location::factory()->createMany($localidades);
     }
 }
