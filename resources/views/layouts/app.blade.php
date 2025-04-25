@@ -4,7 +4,7 @@
 <head>
     <meta charset='utf-8' />
     <meta name="keywords" content="Fadesa - Iniciar Sesion" />
-    <meta name="description" content="Sistema de agendamiento de citas">
+    <meta name="description" content="Sistema de agendamiento de turnos">
     <meta name="author" content="Tcnlg. Anthony Medina Sandoval">
     <meta http-equiv='X-UA-Compatible' content='IE=edge' />
     <title>{{ config('app.name') }} {{ $title ?? '- Inicio' }}</title>

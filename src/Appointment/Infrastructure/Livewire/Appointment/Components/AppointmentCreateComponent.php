@@ -14,7 +14,7 @@ use Src\Appointment\Infrastructure\Livewire\Appointment\Forms\AppointmentForm;
 use Src\Appointment\Application\Services\Appointment\GetAllSlotAvailableService;
 use Src\Appointment\Infrastructure\Livewire\Appointment\Traits\{WithCity, WithLocation};
 
-#[Title('- Crear cita')]
+#[Title('- Generar turno')]
 class AppointmentCreateComponent extends Component
 {
     use WithCity, WithLocation;
@@ -51,7 +51,7 @@ class AppointmentCreateComponent extends Component
     public function questionStore()
     {
         $this->appointmentForm->validate();
-        LivewireAlert::title('¿Desea registrar la cita?')
+        LivewireAlert::title('¿Desea registrar el turno?')
             ->asConfirm()
             ->withConfirmButton('Registrar')
             ->withDenyButton('Cancelar')
@@ -65,7 +65,7 @@ class AppointmentCreateComponent extends Component
         try {
             $this->appointmentForm->validate();
             $this->appointmentForm->store();
-            LivewireAlert::title('Cita creada correctamente')
+            LivewireAlert::title('Turno creado correctamente')
                 ->success()
                 ->toast()
                 ->position('top-end')
@@ -88,8 +88,7 @@ class AppointmentCreateComponent extends Component
                 ->show();
         } catch (\Throwable $th) {
             DB::rollBack();
-            dd($th);
-            LivewireAlert::title('Ocurrio un error al crear la cita')
+            LivewireAlert::title('Ocurrio un error al crear el turno, por favor intente nuevamente o contacte al administrador')
                 ->error()
                 ->toast()
                 ->position('top-end')

@@ -30,6 +30,7 @@ return new class extends Migration
             $table->longText('observations')->nullable();
             $table->string('status')->default('pendiente');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
