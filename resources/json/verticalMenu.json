@@ -61,5 +61,33 @@
                 "can": "appointment.me"
             }
         ]
+    },
+    {
+        "name": "TRANSPORTES",
+        "icon": "fad fa-home",
+        "islabel": true
+    },
+    {
+        "url": "/transportist",
+        "name": "Transportistas",
+        "slug": "transportist",
+        "icon": "fad fa-truck",
+        "can": "transportist.module",
+        "submenu": [
+            {
+                "url": "/transportist/create",
+                "route": "transportist.create",
+                "name": "Crear transportista",
+                "icon": "fad fa-plus-circle",
+                "can": "transportist.create"
+            },
+            {
+                "url": "/transportist",
+                "route": "transportist.index",
+                "name": "Lista de transportistas",
+                "icon": "fad fa-list",
+                "can": "transportist.index"
+            }
+        ]
     }
 ]

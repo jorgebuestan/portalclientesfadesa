@@ -194,12 +194,12 @@ class PlatformSeeder extends Seeder
             }
 
             // Crear citas para hoy y mañana
-            foreach ([now(), now()->addDay()] as $date) {
+            /*foreach ([now(), now()->addDay()] as $date) {
                 Appointment::factory(6)->create([
                     'platform_id' => $platform->id,
                     'date' => $date->toDateString(),
                 ]);
-            }
+            }*/
         }
     }
 }
