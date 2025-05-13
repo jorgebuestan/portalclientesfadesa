@@ -15,9 +15,7 @@ class TransportistIndex extends Component
     }
 
     public function render()
-    {
-        return app('view')->file(
-            base_path('src/Transportist/Views/transportists/livewire/index-component.blade.php')
-        );
+    { 
+        return view('transportists.livewire.index-component');
     }
 }

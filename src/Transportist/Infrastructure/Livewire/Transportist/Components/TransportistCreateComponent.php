@@ -53,9 +53,7 @@ class TransportistCreateComponent extends Component
         return view('transportists.livewire.create-component');
     }*/
     public function render()
-    {
-        return app('view')->file(
-            base_path('src/Transportist/Views/transportists/livewire/create-component.blade.php')
-        );
+    { 
+        return view('transportists.livewire.create-component');
     }
 }

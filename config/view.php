@@ -18,6 +18,7 @@ return [
         base_path('/src/Shared/Views'),
         base_path('/src/Users/Views'),
         base_path('/src/Appointment/Views'),
+        base_path('/src/Transportist/Views'),
     ],
 
     /*
