@@ -47,11 +47,7 @@ class TransportistCreateComponent extends Component
         session()->flash('success', 'Transportista registrado.');
         $this->reset();
     }
-
-    /*public function render()
-    {
-        return view('transportists.livewire.create-component');
-    }*/
+ 
     public function render()
     { 
         return view('transportists.livewire.create-component');
