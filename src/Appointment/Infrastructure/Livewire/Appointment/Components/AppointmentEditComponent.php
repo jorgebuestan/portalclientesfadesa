@@ -7,12 +7,13 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
+use Src\Appointment\Infrastructure\Eloquent\Models\Location;
 use Src\Appointment\Domain\Exceptions\AppointmentOccupiedException;
 use Src\Appointment\Infrastructure\Eloquent\Models\Platform\Platform;
 use Src\Appointment\Domain\Exceptions\AppointmentExcededLimitException;
 use Src\Appointment\Application\Services\Appointment\AppointmentGetService;
 use Src\Appointment\Infrastructure\Livewire\Appointment\Forms\AppointmentForm;
-use Src\Appointment\Application\Services\Appointment\GetAllSlotAvailableService;
+use Src\Appointment\Application\Services\Appointment\V2\GetAllSlotAvailableService;
 use Src\Appointment\Infrastructure\Livewire\Appointment\Traits\{WithCity, WithLocation};
 
 #[Title('- Actualizar turno')]
@@ -20,10 +21,11 @@ class AppointmentEditComponent extends AppointmentCreateComponent
 {
     public bool $editMode = true;
     public AppointmentForm $appointmentForm;
-    public function mount($appointment)
+    public function mount($appointment = null)
     {
         $getAppointment = app(AppointmentGetService::class);
-        $data =  $getAppointment->execute($appointment, isModel: false);
+        $data =  $getAppointment->execute($appointment,['platform'], isModel: false);
+        // dd($data);
         if ($data->getStatus() !== 'pendiente') {
             return redirect()->route('appointment.me')
                 ->with('error', 'El turno ya fue ya no se puede modificar');

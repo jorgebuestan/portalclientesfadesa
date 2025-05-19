@@ -11,7 +11,7 @@ use Src\Appointment\Domain\Exceptions\AppointmentOccupiedException;
 use Src\Appointment\Infrastructure\Eloquent\Models\Platform\Platform;
 use Src\Appointment\Domain\Exceptions\AppointmentExcededLimitException;
 use Src\Appointment\Infrastructure\Livewire\Appointment\Forms\AppointmentForm;
-use Src\Appointment\Application\Services\Appointment\GetAllSlotAvailableService;
+use Src\Appointment\Application\Services\Appointment\V2\GetAllSlotAvailableService;
 use Src\Appointment\Infrastructure\Livewire\Appointment\Traits\{WithCity, WithLocation};
 
 #[Title('- Generar turno')]
@@ -22,32 +22,39 @@ class AppointmentCreateComponent extends Component
     public array $slots = [];
     public bool $editMode = false;
     public AppointmentForm $appointmentForm;
+    public function mount($appointment = null)
+    {
+        $this->appointmentForm->date = now()->format('Y-m-d');
+    }
     public function render()
     {
         return view('appointments.livewire.create-component');
     }
     #[On('changeLocation')]
-    public function changeLocation($value)
+    public function changeLocation($value, GetAllSlotAvailableService $service)
     {
         $this->platforms = Platform::where('location_id', $value)->get()->toArray();
         $this->appointmentForm->reset('platform_id',  'start_time');
         $this->slots = [];
-        // $this->dispatch('disabled-date', false);
+        // $this->dispatch('disabled-date', ['disabled' => false]);
+        $this->slots = $service->execute($this->appointmentForm->location_id, $this->appointmentForm->date);
+        $this->dispatch('disabled-date', false);
     }
     #[On('changeDate')]
     public function changeDate(GetAllSlotAvailableService $service)
     {
-        if ($this->appointmentForm->platform_id == '') {
-            return;
-        }
+        // if ($this->appointmentForm->platform_id == '') {
+        //     return;
+        // }
         $this->appointmentForm->reset('start_time');
-        $this->slots = $service->execute($this->appointmentForm->platform_id, $this->appointmentForm->date);
+        $this->slots = $service->execute($this->appointmentForm->location_id, $this->appointmentForm->date);
     }
 
-    public function selectTime($startTime, $endTime)
+    public function selectTime($startTime, $endTime, $platformId)
     {
         $this->appointmentForm->start_time = $startTime;
         $this->appointmentForm->end_time = $endTime;
+        $this->appointmentForm->platform_id = json_decode($platformId)[0];
     }
     public function questionStore()
     {

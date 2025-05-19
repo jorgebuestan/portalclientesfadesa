@@ -13,7 +13,13 @@ class PlatformEntity extends Data
 {
     public function __construct(
         public  int|null $id = null,
-        public  string $name,
-        public  string $status,
+        public  ?string $name,
+        public  ?string $status,
+        public  ?string $locationId = null
     ) {}
+
+    public function getLocationId(): ?string
+    {
+        return $this->locationId;
+    }
 }

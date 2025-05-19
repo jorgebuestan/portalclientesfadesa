@@ -15,7 +15,7 @@ class AppointmentGetService
     public function execute(int $appointmentId, array $relations = [], bool $isModel = false): Model|array|AppointmentEntity
     {
         if ($isModel) {
-            return $this->repository->findModel($appointmentId);
+            return $this->repository->findById($appointmentId, $relations, $isModel);
         }
         return $this->repository->findOne($appointmentId, $relations, $isModel);
     }

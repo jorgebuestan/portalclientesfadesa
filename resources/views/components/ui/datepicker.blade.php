@@ -29,6 +29,7 @@
 $wire.on('{{ $disabledEventName }}', (data) => {
     disabled = data.disabled;
     calendar.redraw();
+    calendar.setDate($wire.get('{{ $model }}'));
 });">
     <input x-ref="input" type="text" class="{{ $inline ? 'hidden' : 'border p-2 rounded w-full' }}"
         placeholder="{{ $placeholder }}" value="{{ $model }}" />

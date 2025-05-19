@@ -3,6 +3,7 @@
 namespace Src\Appointment\Infrastructure\Eloquent\Mappers\Appointment;
 
 use Src\Appointment\Domain\Entities\Appointment\AppointmentEntity;
+use Src\Appointment\Infrastructure\Eloquent\Mappers\PlatformMapper;
 use Src\Shared\Infrastructure\Eloquent\Mappers\ModelMapperAbstract;
 
 class AppointmentMapper extends ModelMapperAbstract
@@ -10,6 +11,7 @@ class AppointmentMapper extends ModelMapperAbstract
     public static function toEntity($model): AppointmentEntity
     {
         $appointment = self::modelToArray($model);
+        $platform = isset($appointment['platform']) ? PlatformMapper::toEntity($appointment['platform']) : null;
         return new AppointmentEntity(
             $appointment['id'],
             $appointment['platform_id'],
@@ -28,6 +30,7 @@ class AppointmentMapper extends ModelMapperAbstract
             $appointment['products'],
             $appointment['observations'],
             $appointment['status'],
+            $platform
         );
     }
 

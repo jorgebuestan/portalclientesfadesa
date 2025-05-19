@@ -7,6 +7,7 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Attributes\MapOutputName;
+use Src\Appointment\Domain\Entities\PlatformEntity;
 
 #[MapInputName(SnakeCaseMapper::class)]
 #[MapOutputName(SnakeCaseMapper::class)]
@@ -32,6 +33,7 @@ class AppointmentEntity extends Data
         protected array $products = [],
         protected string $observations = '',
         protected string $status = '',
+        protected PlatformEntity|null $platform = null
     ) {}
 
     /**
@@ -178,5 +180,13 @@ class AppointmentEntity extends Data
     public function getStatus()
     {
         return $this->status;
+    }
+
+    /**
+     * Get the value of platform
+     */
+    public function getPlatform(): ?PlatformEntity
+    {
+        return $this->platform;
     }
 }

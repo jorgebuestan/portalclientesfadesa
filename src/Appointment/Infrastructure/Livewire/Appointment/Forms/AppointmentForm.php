@@ -54,10 +54,16 @@ class AppointmentForm extends Form
         $service->execute($data);
     }
 
+    /**
+     * Establece los valores de la forma a partir de una entidad AppointmentEntity.
+     *
+     * @param AppointmentEntity $entity
+     * @return void
+     */
     public function setEdit(AppointmentEntity $entity)
     {
         $this->id = $entity->getId();
-        $this->location_id = $entity->getPlatformId();
+        $this->location_id = $entity->getPlatform()?->getLocationId();
         $this->platform_id = $entity->getPlatformId();
         $this->date = $entity->getFullDate();
         $this->start_time = $entity->getStartTime();
