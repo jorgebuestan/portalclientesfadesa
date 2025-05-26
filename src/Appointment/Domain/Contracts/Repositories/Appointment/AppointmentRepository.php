@@ -9,4 +9,6 @@ interface AppointmentRepository extends RepositoryInterface
     public function getCountByDate(string $date, int $userId): int;
 
     public function validateSlot(int $platformId, string $date, string $startTime, string $endTime);
+
+    public function delete(int $appointmentId);
 }

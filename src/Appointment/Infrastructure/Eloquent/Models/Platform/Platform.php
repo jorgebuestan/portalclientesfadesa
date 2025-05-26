@@ -21,4 +21,5 @@ class Platform extends Model
     {
         return PlatformFactory::new();
     }
+
 }

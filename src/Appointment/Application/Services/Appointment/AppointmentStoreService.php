@@ -26,7 +26,7 @@ class AppointmentStoreService
         }
         $countAppointment = $this->repository->getCountByDate($appointmentDto->date, $appointmentDto->userId);
         if ($countAppointment >= 5)
-            throw new AppointmentExcededLimitException('No se puede crear mas de 5 citas por dia');
+            throw new AppointmentExcededLimitException('No se puede crear mas de 5 turnos por dia');
         $data = $appointmentDto->toArray();
         $this->repository->store($data);
     }*/

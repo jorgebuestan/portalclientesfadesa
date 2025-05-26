@@ -8,7 +8,7 @@
                     class="lg:max-w-[370px] xl:max-w-[500px] mx-auto" />
             </div>
             <div class="w-2/3">
-                <h3 class="mb-4 text-3xl font-extrabold text-center text-primary">AGENDAMIENTO DE CITAS
+                <h3 class="mb-4 text-3xl font-extrabold text-center text-primary">AGENDAMIENTO DE TURNOS
                 </h3>
                 {{-- <p class="text-center text-gray">Explora los análisis que impulsan decisiones estratégicas con nuestras
                     herramientas de

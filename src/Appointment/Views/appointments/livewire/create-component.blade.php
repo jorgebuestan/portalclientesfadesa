@@ -1,10 +1,14 @@
 <div>
+    <x-slot:breadcrumbs>
+        <x-breadcrumb.li-active icon="fa-calendar" route="{{ route('appointment.me') }}" title="Mis turnos" />
+        <x-breadcrumb.li :title="($editMode ? 'Actualizar' : 'Crear') . ' turno'" />
+    </x-slot:breadcrumbs>
     @include('appointments.livewire.form.form')
     <div class="flex flex-col justify-end lg:flex-row">
         @if ($editMode ?? false)
             <x-form.primary-button wire:click.prevent="questionEdit" type="submit" icon="fas fa-save"
                 class="mt-6 btn">Actualizar
-                Agendamiento</x-form.primary-button>
+                turno</x-form.primary-button>
         @else
             <x-form.primary-button wire:click.prevent="questionStore" type="submit" icon="fas fa-save"
                 class="mt-6 btn">Agendar turno</x-form.primary-button>

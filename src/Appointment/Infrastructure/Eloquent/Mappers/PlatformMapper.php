@@ -9,11 +9,12 @@ class PlatformMapper extends ModelMapperAbstract
 {
     public static function toEntity($model): PlatformEntity
     {
-        $city = self::modelToArray($model);
+        $platform = self::modelToArray($model);
         return new PlatformEntity(
-            $city['id'],
-            $city['name'],
-            $city['status'],
+            $platform['id'],
+            $platform['name'],
+            $platform['status'],
+            $platform['location_id']
         );
     }
 

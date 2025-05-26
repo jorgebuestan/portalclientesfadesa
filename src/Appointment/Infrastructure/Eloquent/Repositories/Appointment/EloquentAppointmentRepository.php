@@ -40,4 +40,10 @@ class EloquentAppointmentRepository extends EloquentRepositoryAbstract implement
             })
             ->count();
     }
+    public function delete(int $appointmentId)
+    {
+        $this->entity
+            ->find($appointmentId)
+            ->delete();
+    }
 }

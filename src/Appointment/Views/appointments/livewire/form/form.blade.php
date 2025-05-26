@@ -2,44 +2,50 @@
     <x-ui.card-form title="Agendamiento de turno" description="Aquí podrás agendar tu turno"
         icon="fad fa-calendar-check">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <x-select2 label="Seleccione localidad" id="locationSelect" required wire:model="appointmentForm.location_id"
-                wire:change='changeLocation' error="appointmentForm.location_id">
-                <option value="" selected>-- Seleccionar --</option>
-                @foreach ($locations as $location)
-                    <option value="{{ $location->id }}">{{ $location->city->name }} - {{ $location->name }}</option>
-                @endforeach
-            </x-select2>
-            <x-select label="Seleccione anden" id="andemForm" required wire:model.live="appointmentForm.platform_id"
-                wire:change="$dispatch('disabled-date', { disabled: false })" error="appointmentForm.platform_id">
+            <div class="md:col-span-2">
+                <x-select2 label="Seleccione localidad" id="locationSelect" required
+                    wire:model="appointmentForm.location_id" :disabled="$editMode" wire:change='changeLocation'
+                    error="appointmentForm.location_id">
+                    <option value="" selected>-- Seleccionar --</option>
+                    @foreach ($locations as $location)
+                        <option value="{{ $location->id }}">{{ $location->city->name }} - {{ $location->name }}</option>
+                    @endforeach
+                </x-select2>
+            </div>
+            {{-- <x-select label="Seleccione anden" id="andemForm" required wire:model.live="appointmentForm.platform_id"
+                :disabled="$editMode" wire:change="$dispatch('disabled-date', { disabled: false })"
+                error="appointmentForm.platform_id">
                 <option value="" selected>-- Seleccionar --</option>
                 @foreach ($platforms as $platform)
                     <option value="{{ $platform['id'] }}">{{ $platform['name'] }}</option>
                 @endforeach
-            </x-select>
-            <x-input wire:model="appointmentForm.date" label="Selecione fecha" type="date" disabled
-                error="appointmentForm.date" wire:change='changeDate' />
-            <div>
-                <x-ui.datepicker model="appointmentForm.date" wire:change='changeDate'
-                    min-date="{{ now()->format('Y-m-d') }}" enabled="appointmentForm.platform_id"
-                    label="Seleccione fecha"></x-ui.datepicker>
-            </div>
+            </x-select> --}}
+            <x-input wire:model="appointmentForm.date" label="Fecha selecionada" type="text"
+                placeholder="Fecha selecionada" disabled error="appointmentForm.date" wire:change='changeDate' />
+            @if (!$editMode)
+                <div>
+                    <x-ui.datepicker model="appointmentForm.date" wire:change='changeDate' model="appointmentForm.date"
+                        placeholder="Seleccione fecha" min-date="{{ now()->format('Y-m-d') }}"
+                        label="Seleccione fecha"></x-ui.datepicker>
+                </div>
+            @endif
             <div class="md:col-span-2">
                 <x-label>Seleccione horario</x-label>
                 <div class="grid grid-cols-4 gap-4">
                     @foreach ($slots as $time)
-                        <button @disabled($time['isOccupied'] || $time['blocked']) @class([
+                        <button @disabled($time['isOccupied'] || $time['blocked'] || $editMode) @class([
                             'rounded-full btn ',
                             'bg-primary text-white' => $time['start'] == $appointmentForm->start_time,
                             'bg-danger text-white' => $time['isOccupied'],
                             'btn-outline-primary' => !$time['isOccupied'],
                         ])
-                            wire:click='selectTime("{{ $time['start'] }}", "{{ $time['end'] }}")'>{{ $time['start'] }}</button>
+                            wire:click='selectTime("{{ $time['start'] }}", "{{ $time['end'] }}", "{{ json_encode($time['andensAvailable']) }}")'>{{ $time['start'] }}</button>
                     @endforeach
                 </div>
             </div>
         </div>
     </x-ui.card-form>
-    <x-ui.card-form title="Información de despacho" description="Aquí podrás agregar información de despacho"
+    {{-- <x-ui.card-form title="Información de despacho" description="Aquí podrás agregar información de despacho"
         icon="fad fa-shipping-fast">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <x-input wire:model="appointmentForm.purchase_order" label="Orden de compra"
@@ -53,7 +59,7 @@
                     error="appointmentForm.description" placeholder="Descripción" />
             </div>
         </div>
-    </x-ui.card-form>
+    </x-ui.card-form> --}}
     <x-ui.card-form title="Información de productos" description="Aquí podrás agregar información de productos"
         icon="fad fa-boxes">
         <div>
@@ -69,14 +75,29 @@
             <table class="table table-striped table-sm">
                 <thead>
                     <tr>
-                        <th class="text-center w-[50%]">Nombre</th>
+                        <th class="text-center">Orden de compra</th>
+                        <th class="text-center">SKU Cliente</th>
+                        <th class="text-center">Nombre</th>
                         <th class="text-center">Cantidad</th>
+                        <th class="text-center">Mercado</th>
                         <th class="text-center"></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($appointmentForm->products as $feature)
                         <tr class="text-white-dark hover:text-black dark:hover:text-white-light/90 group">
+                            <td class="text-primary">
+                                <x-input wire:model="appointmentForm.products.{{ $loop->index }}.purchase_order"
+                                    class="form-control-sm"
+                                    error="appointmentForm.products.{{ $loop->index }}.purchase_order"
+                                    placeholder="Orden de compra "></x-input>
+                            </td>
+                            <td class="text-primary">
+                                <x-input wire:model="appointmentForm.products.{{ $loop->index }}.sku_customer"
+                                    class="form-control-sm"
+                                    error="appointmentForm.products.{{ $loop->index }}.sku_customer"
+                                    placeholder="SKU Cliente "></x-input>
+                            </td>
                             <td class="text-primary">
                                 <x-input wire:model="appointmentForm.products.{{ $loop->index }}.name"
                                     class="form-control-sm" error="appointmentForm.products.{{ $loop->index }}.name"
@@ -88,7 +109,12 @@
                                     error="appointmentForm.products.{{ $loop->index }}.quantity"
                                     placeholder="Ingrese el valor"></x-input>
                             </td>
-
+                            <td class="text-primary">
+                                <x-input wire:model="appointmentForm.products.{{ $loop->index }}.market"
+                                    class="text-right form-control-sm"
+                                    error="appointmentForm.products.{{ $loop->index }}.market"
+                                    placeholder="Mercado"></x-input>
+                            </td>
                             <td class="mx-auto text-dark dark:text-white">
                                 <x-button x-on:click.prevent="deleteProduct({{ $loop->index }})" color="info"
                                     class="mx-auto btn-sm">
@@ -102,7 +128,7 @@
         </div>
     </x-ui.card-form>
 
-    <x-ui.card-form title="Información de transporte"
+    {{-- <x-ui.card-form title="Información de transporte"
         description="Aquí podrás agregar información de la compañia de transporte" icon="fad fa-truck">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <x-input wire:model="appointmentForm.transport_company" label="Compañia de transporte"
@@ -115,7 +141,7 @@
             <x-input wire:model="appointmentForm.plate" label="Placa" error="appointmentForm.plate"
                 placeholder="Ingrese la placa" />
         </div>
-    </x-ui.card-form>
+    </x-ui.card-form> --}}
     <x-ui.card-form title="Adicional" description="Información adicional del agendamiento" icon="fad fa-info">
         <x-textarea wire:model="appointmentForm.observations" label="Observaciones"
             error="appointmentForm.observations" />
@@ -135,13 +161,19 @@
             },
             addProduct() {
                 this.products.push({
+                    purchase_order: '',
+                    sku_customer: '',
                     name: '',
-                    quantity: ''
+                    quantity: '',
+                    market: ''
                 });
             },
             deleteProduct(index) {
                 this.products.splice(index, 1)
             }
-        }))
+        }));
+        $wire.on('disabled-date', (data) => {
+            console.log(data);
+        });
     </script>
 @endscript

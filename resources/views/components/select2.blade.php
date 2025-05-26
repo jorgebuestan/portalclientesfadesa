@@ -12,6 +12,7 @@
 }" x-init="select2 = $($refs.select)
     .select2({
         theme: 'tailwindcss-3',
+        disabled: @js($disabled),
     });
 select2.val(model).trigger('change');
 

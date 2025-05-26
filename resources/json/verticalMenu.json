@@ -41,7 +41,7 @@
     },
     {
         "url": "/appointment",
-        "name": "Citas",
+        "name": "Turnos",
         "slug": "appointment",
         "icon": "fad fa-calendar",
         "can": "appointment.module",
@@ -49,14 +49,14 @@
             {
                 "url": "/appointment/create",
                 "route": "appointment.create",
-                "name": "Crear una cita",
+                "name": "Crear un turno",
                 "icon": "fad fa-tools",
                 "can": "appointment.create"
             },
             {
                 "url": "/appointment/me",
                 "route": "appointment.me",
-                "name": "Mis citas",
+                "name": "Mis turnos",
                 "icon": "fad fa-tools",
                 "can": "appointment.me"
             }

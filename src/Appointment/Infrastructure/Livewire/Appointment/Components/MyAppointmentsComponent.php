@@ -5,19 +5,22 @@ namespace Src\Appointment\Infrastructure\Livewire\Appointment\Components;
 use Illuminate\Database\Eloquent\Builder;
 use Src\Shared\Infrastructure\View\Column;
 use Src\Shared\Infrastructure\Modules\Table\Action;
+use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Src\Shared\Infrastructure\Livewire\DataTableComponent;
+use Src\Appointment\Domain\Exceptions\AppointmentException;
 use Src\Appointment\Infrastructure\Eloquent\Models\Appointment\Appointment;
+use Src\Appointment\Application\Services\Appointment\AppointmentDeleteService;
 
 class MyAppointmentsComponent extends DataTableComponent
 {
     protected $model = Appointment::class;
-    public string $title = '- Mis citas';
-    public string $titleList = 'Mis citas agendadas';
+    public string $title = '- Mis turnos';
+    public string $titleList = 'Mis turnos agendados';
     public function header(): array
     {
         return [
             'actions' => [
-                Action::make('Crear Cita')
+                Action::make('Crear turno')
                     ->icon("fas fa-plus-circle")
                     ->color("primary")
                     ->show(can('appointment.create'))
@@ -25,7 +28,7 @@ class MyAppointmentsComponent extends DataTableComponent
             ],
             'breadcrumbs' => [
                 array('title' => 'Agendamientos', 'icon' => 'fa-calendar', 'active' => false),
-                array('title' => 'Mis citas', 'icon' => 'fa-list', 'active' => true),
+                array('title' => 'Mis turnos', 'icon' => 'fa-list', 'active' => true),
             ],
             'modals' => [],
         ];
@@ -40,13 +43,72 @@ class MyAppointmentsComponent extends DataTableComponent
             Column::make('Fin', 'end_time'),
             Column::make('N° productos', 'products')
                 ->searcheable(false)
-                ->class('text-right')
+                ->class('text-center')
                 ->label(function ($record) {
                     return count($record->products);
                 }),
+            Column::make('Estado', 'appointments.status')
+                ->badge()
+                ->class('capitalize text-center')
+                ->color(fn(string $state): string => match ($state) {
+                    'pendiente' => 'warning',
+                    'cancelada' => 'danger',
+                    default => 'primary',
+                })
+
+        ];
+    }
+    public function actions(): array
+    {
+        return [
+            Action::make('Editar Turno')
+                ->tooltip("Editar Turno")
+                ->icon("fas fa-edit")
+                ->color("warning")
+                ->show(fn($record): bool => can('appointment.edit') && $record->status == 'pendiente')
+                ->url(fn(Appointment $record): string => route('appointment.edit', $record->id)),
+            Action::make('Eliminar Turno')
+                ->tooltip("Eliminar Turno")
+                ->icon("fas fa-trash")
+                ->color("danger")
+                ->show(fn($record): bool => can('appointment.delete') && $record->status == 'pendiente')
+                ->event('questionDelete', fn(Appointment $record): string => $record->id),
         ];
     }
 
+    public function questionDelete(Appointment $record)
+    {
+        LivewireAlert::title('¿Desea eliminar la turno?')
+            ->asConfirm()
+            ->confirmButtonText('Eliminar')
+            ->denyButtonText('Cancelar')
+            ->onConfirm('deleteAppointment', ['id' => $record->id])
+            ->show();
+    }
+
+    public function deleteAppointment($data, AppointmentDeleteService $appointmentDeleteService)
+    {
+        try {
+            $appointmentDeleteService->execute($data['id']);
+            LivewireAlert::title('Turno eliminada correctamente')
+                ->success()
+                ->toast()
+                ->position('top-end')
+                ->show();
+        } catch (AppointmentException $th) {
+            LivewireAlert::title($th->getMessage())
+                ->error()
+                ->toast()
+                ->position('top-end')
+                ->show();
+        } catch (\Throwable $th) {
+            LivewireAlert::title("Ocurrio un error al eliminar la turno, por favor intente nuevamente o contacte al administrador")
+                ->error()
+                ->toast()
+                ->position('top-end')
+                ->show();
+        }
+    }
     public function builder(Builder $query): Builder
     {
         return $query
