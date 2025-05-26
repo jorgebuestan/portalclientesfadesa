@@ -48,8 +48,15 @@ class TransportistCreateComponent extends Component
         $this->reset();
     }
  
-    public function render()
+    /*public function render()
     { 
         return view('transportists.livewire.create-component');
+    }*/
+    public function render()
+    {
+        // Si el usuario no ha iniciado sesión, usar layout público sin menú.
+        // (Opcional: si se desea, podría verificarse Auth::check() para decidir el layout)
+        return view('transportists.livewire.create-component')
+               ->layout('layouts.public');  // Usar el layout "public" (diseño limpio sin barra ni menú)
     }
 }

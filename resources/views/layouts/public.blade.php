@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>{{ $title ?? 'Registro de Transportista' }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.15.4/css/all.css"> {{-- ✅ Añadido --}}
     @livewireStyles
 </head>
 <body class="bg-gray-100 min-h-screen">
