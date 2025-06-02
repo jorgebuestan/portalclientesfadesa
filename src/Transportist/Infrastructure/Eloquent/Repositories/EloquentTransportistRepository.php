@@ -13,7 +13,7 @@ class EloquentTransportistRepository implements TransportistRepository
         $model = Transportist::create($data);
 
         return new TransportistEntity(...$model->only([
-            'cedula', 'nombre', 'celular', 'vehiculo',
+            'codigo','cedula', 'nombre', 'celular', 'vehiculo',
             'placa_vehiculo', 'transporte', 'destino',
             'observaciones', 'foto'
         ]));

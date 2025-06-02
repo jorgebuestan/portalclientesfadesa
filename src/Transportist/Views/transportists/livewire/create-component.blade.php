@@ -18,7 +18,8 @@
 
     {{-- Mensaje de éxito --}}
     @if (session()->has('success'))
-        <div class="mt-4 px-4 py-2 bg-green-100 text-green-800 rounded shadow">
+        <div class="mt-4 p-3 rounded bg-green-100 border border-green-300 text-green-800 text-sm">
+            <i class="fas fa-check-circle mr-1"></i>
             {{ session('success') }}
         </div>
     @endif

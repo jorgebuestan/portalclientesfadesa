@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Transportist extends Model
 {
     protected $fillable = [
-        'cedula', 'nombre', 'celular', 'vehiculo',
+        'codigo','cedula', 'nombre', 'celular', 'vehiculo',
         'placa_vehiculo', 'transporte', 'destino',
         'observaciones', 'foto'
     ];

@@ -1,0 +1,93 @@
+[
+    {
+        "name": "INICIO",
+        "icon": "fad fa-home",
+        "islabel": true
+    },
+    {
+        "url": "/dashboard",
+        "name": "Inicio",
+        "slug": "dashboard",
+        "icon": "fad fa-home",
+        "can": "",
+        "restringido": false,
+        "submenu": []
+    },
+    {
+        "name": "USUARIOS",
+        "icon": "fad fa-home",
+        "islabel": true
+    },
+    {
+        "url": "/users",
+        "name": "Usuarios",
+        "slug": "users",
+        "icon": "fad fa-users",
+        "can": "users.module",
+        "submenu": [
+            {
+                "url": "/users",
+                "route": "users.index",
+                "name": "Lista de usuarios",
+                "icon": "fad fa-tools",
+                "can": "users.index"
+            }
+        ]
+    },
+    {
+        "name": "CLIENTES",
+        "icon": "fad fa-home",
+        "islabel": true
+    },
+    {
+        "url": "/appointment",
+        "name": "Turnos",
+        "slug": "appointment",
+        "icon": "fad fa-calendar",
+        "can": "appointment.module",
+        "submenu": [
+            {
+                "url": "/appointment/create",
+                "route": "appointment.create",
+                "name": "Crear un turno",
+                "icon": "fad fa-tools",
+                "can": "appointment.create"
+            },
+            {
+                "url": "/appointment/me",
+                "route": "appointment.me",
+                "name": "Mis turnos",
+                "icon": "fad fa-tools",
+                "can": "appointment.me"
+            }
+        ]
+    },
+    {
+        "name": "TRANSPORTES",
+        "icon": "fad fa-home",
+        "islabel": true
+    },
+    {
+        "url": "/transportist",
+        "name": "Transportistas",
+        "slug": "transportist",
+        "icon": "fad fa-truck",
+        "can": "transportist.module",
+        "submenu": [
+            {
+                "url": "/transportist/create",
+                "route": "transportist.create",
+                "name": "Crear transportista",
+                "icon": "fad fa-plus-circle",
+                "can": "transportist.create"
+            },
+            {
+                "url": "/transportist",
+                "route": "transportist.index",
+                "name": "Lista de transportistas",
+                "icon": "fad fa-list",
+                "can": "transportist.index"
+            }
+        ]
+    }
+]

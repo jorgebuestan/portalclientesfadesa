@@ -4,18 +4,20 @@ namespace Src\Transportist\Infrastructure\Livewire\Transportist\Components;
 
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Src\Transportist\Application\Services\TransportistStoreService;
 use Livewire\Attributes\Title;
+use Src\Transportist\Application\Services\TransportistStoreService;
+use Src\Transportist\Infrastructure\Eloquent\Models\Transportist;
 
 #[Title('- Registrar transportista')]
 class TransportistCreateComponent extends Component
 {
     use WithFileUploads;
 
-    public $cedula, $nombre, $celular, $vehiculo, $placa_vehiculo;
+    public $codigo, $cedula, $nombre, $celular, $vehiculo, $placa_vehiculo;
     public $transporte, $destino, $observaciones, $foto;
 
     protected $rules = [
+        'codigo' => 'required|exists:appointments,codigo|unique:transportists,codigo',
         'cedula' => 'required',
         'nombre' => 'required',
         'celular' => 'required',
@@ -26,6 +28,41 @@ class TransportistCreateComponent extends Component
         'foto' => 'nullable|image|max:1024'
     ];
 
+    public function mount(?string $cedula = null, ?string $codigo = null)
+    {
+        if ($cedula) {
+            $this->prellenarDesdeCedula($cedula);
+        }
+
+        if ($codigo) {
+            $this->codigo = $codigo;
+        }
+    }
+
+    public function updatedCedula($value)
+    {
+        $this->prellenarDesdeCedula($value);
+    }
+
+    public function buscarPorCedula()
+    {
+        $this->prellenarDesdeCedula($this->cedula);
+    }
+
+    private function prellenarDesdeCedula($cedula)
+    {
+        $last = Transportist::where('cedula', $cedula)->latest()->first();
+        if ($last) {
+            $this->nombre = $last->nombre;
+            $this->celular = $last->celular;
+            $this->vehiculo = $last->vehiculo;
+            $this->placa_vehiculo = $last->placa_vehiculo;
+            $this->transporte = $last->transporte;
+            $this->destino = $last->destino;
+            $this->observaciones = $last->observaciones;
+        }
+    }
+
     public function save(TransportistStoreService $service)
     {
         $this->validate();
@@ -33,6 +70,7 @@ class TransportistCreateComponent extends Component
         $path = $this->foto ? $this->foto->store('transportists', 'public') : null;
 
         $service->execute([
+            'codigo' => $this->codigo,
             'cedula' => $this->cedula,
             'nombre' => $this->nombre,
             'celular' => $this->celular,
@@ -41,22 +79,16 @@ class TransportistCreateComponent extends Component
             'transporte' => $this->transporte,
             'destino' => $this->destino,
             'observaciones' => $this->observaciones,
-            'foto' => $path
+            'foto' => $path,
         ]);
 
-        session()->flash('success', 'Transportista registrado.');
+        session()->flash('success', 'Transportista registrado correctamente.');
         $this->reset();
     }
- 
-    /*public function render()
-    { 
-        return view('transportists.livewire.create-component');
-    }*/
+
     public function render()
     {
-        // Si el usuario no ha iniciado sesión, usar layout público sin menú.
-        // (Opcional: si se desea, podría verificarse Auth::check() para decidir el layout)
         return view('transportists.livewire.create-component')
-               ->layout('layouts.public');  // Usar el layout "public" (diseño limpio sin barra ni menú)
+               ->layout('layouts.public');
     }
 }

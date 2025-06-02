@@ -3,7 +3,6 @@
 namespace Src\Transportist\Application\Services;
 
 use Src\Transportist\Domain\Contracts\Repositories\TransportistRepository;
-use Src\Transportist\Domain\Entities\TransportistEntity;
 
 class TransportistStoreService
 {
@@ -11,8 +10,12 @@ class TransportistStoreService
         protected TransportistRepository $repository
     ) {}
 
-    public function execute(array $data): TransportistEntity
+    public function execute(array $data)
     {
+        if (!isset($data['codigo'])) {
+            throw new \InvalidArgumentException("El código es obligatorio.");
+        }
+
         return $this->repository->save($data);
     }
 }
