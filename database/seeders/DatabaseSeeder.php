@@ -8,6 +8,7 @@ use Illuminate\Database\Seeder;
 use Src\Appointment\Infrastructure\Database\Seeders\CitySeeder;
 use Src\Appointment\Infrastructure\Database\Seeders\LocationSeeder;
 use Src\Appointment\Infrastructure\Database\Seeders\PlatformSeeder;
+use Src\Transportist\Infrastructure\Database\Seeders\TransportistSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -33,6 +34,10 @@ class DatabaseSeeder extends Seeder
         
         $this->call([
             PlatformSeeder::class,
+        ]);
+
+        $this->call([
+            TransportistSeeder::class,
         ]);
     }
 }
