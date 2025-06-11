@@ -27,6 +27,20 @@ class UserSeeder extends Seeder
                 'username' => 'jbuestan',
                 'email' => 'jorge.buestan.v@gmail.com',
                 'password' => Hash::make('password'),
+            ], 
+            [
+                'name' => 'Ivonne Juliette',
+                'lastname' => 'Pazmiño Piedra',
+                'username' => 'ipazmino',
+                'email' => 'ipazmino@fadesa.com',
+                'password' => Hash::make('admin123'),
+            ],
+            [
+                'name' => 'María José',
+                'lastname' => 'Campuzano',
+                'username' => 'mjcampuzano',
+                'email' => 'mjcampuzano@fadesa.com',
+                'password' => Hash::make('admin123'),
             ],
 
         ]);
