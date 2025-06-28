@@ -16,7 +16,8 @@
     {
         "name": "USUARIOS",
         "icon": "fad fa-home",
-        "islabel": true
+        "islabel": true,
+        "can": "users.module"
     },
     {
         "url": "/users",
@@ -37,7 +38,8 @@
     {
         "name": "CLIENTES",
         "icon": "fad fa-home",
-        "islabel": true
+        "islabel": true,
+        "can": "appointment.module"
     },
     {
         "url": "/appointment",

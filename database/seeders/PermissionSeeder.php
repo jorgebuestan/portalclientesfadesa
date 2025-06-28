@@ -32,13 +32,14 @@ class PermissionSeeder extends Seeder
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
         Role::updateOrCreate(['name' => 'super-admin'], ['type' => 'admin', 'description' => 'Super Administrador']);
         $admin = Role::updateOrCreate(['name' => 'administrador'], ['type' => 'admin', 'description' => 'Administrador']);
-        $admin = Role::updateOrCreate(['name' => 'cliente'], ['type' => 'customer', 'description' => 'Cliente']);
+        $customer =  Role::updateOrCreate(['name' => 'cliente'], ['type' => 'customer', 'description' => 'Cliente']);
         Schema::disableForeignKeyConstraints();
         Permission::truncate();
         foreach ($this->permissions as $permission) {
             $permission();
         }
         $admin->syncPermissions(Permission::all()->pluck('id')->toArray());
+        $customer->syncPermissions(Permission::where('type', 'appointment')->pluck('id')->toArray());
         Schema::enableForeignKeyConstraints();
     }
 }
