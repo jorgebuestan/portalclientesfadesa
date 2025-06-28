@@ -15,5 +15,6 @@ class AppointmentSeeder implements InvokablePermission
         Permission::updateOrCreate(['name' => 'appointment.show'], ['type' => 'usuarios', 'description' => 'Ver turno']);
         Permission::updateOrCreate(['name' => 'appointment.edit'], ['type' => 'usuarios', 'description' => 'Editar turno']);
         Permission::updateOrCreate(['name' => 'appointment.delete'], ['type' => 'usuarios', 'description' => 'Eliminar turno']);
+        Permission::updateOrCreate(['name' => 'appointment.me'], ['type' => 'usuarios', 'description' => 'Ver mis turnos']);
     }
 }

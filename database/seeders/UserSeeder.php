@@ -47,5 +47,18 @@ class UserSeeder extends Seeder
         foreach ($users as $user) {
             $user->assignRole('super-admin');
         }
+        $clientes = User::factory()->createMany([
+            [
+                'name' => 'Jorge',
+                'lastname' => 'Buestan',
+                'username' => 'jbuestan2',
+                'email' => 'joros83@gmail.com',
+                'password' => Hash::make('admin123'),
+            ],
+
+        ]);
+        foreach ($clientes as $cliente) {
+            $cliente->assignRole('cliente');
+        }
     }
 }

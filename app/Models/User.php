@@ -22,6 +22,7 @@ class User extends Authenticatable implements TwoFactorAuthenticatableContract
     use Notifiable;
     use TwoFactorAuthenticatable;
     use HasRoles;
+    protected $with = ['roles.permissions'];
 
     /**
      * The attributes that are mass assignable.
@@ -69,5 +70,18 @@ class User extends Authenticatable implements TwoFactorAuthenticatableContract
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // ✅ NUEVA FUNCIÓN CRÍTICA PARA PERMISOS
+    public function hasPermission(string $permission): bool
+    {
+        foreach ((array) $this->roles as $role) {
+            foreach ($role->permissions ?? [] as $perm) {
+                if ($perm->name === $permission) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
