@@ -55,6 +55,13 @@ class UserSeeder extends Seeder
                 'email' => 'joros83@gmail.com',
                 'password' => Hash::make('admin123'),
             ],
+            [
+                'name' => 'fguerra',
+                'lastname' => 'fguerra',
+                'username' => 'fguerra',
+                'email' => 'fguerra@fadesa.com',
+                'password' => Hash::make('cliente123'),
+            ],
 
         ]);
         foreach ($clientes as $cliente) {
