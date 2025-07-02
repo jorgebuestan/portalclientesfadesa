@@ -18,4 +18,15 @@ class EloquentPlatformRepository extends EloquentRepositoryAbstract implements P
     {
         return PlatformMapper::class;
     }
+
+    public function find(int|string $id): ?\Src\Appointment\Domain\Entities\PlatformEntity
+    {
+        $model = $this->entity()::find($id);
+
+        if (!$model) {
+            return null;
+        }
+ 
+        return $this->mapper()::toEntity($model);
+    }
 }

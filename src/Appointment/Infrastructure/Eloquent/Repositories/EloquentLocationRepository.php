@@ -18,4 +18,15 @@ class EloquentLocationRepository extends EloquentRepositoryAbstract implements L
     {
         return LocationMapper::class;
     }
+
+    public function find(int|string $id): ?\Src\Appointment\Domain\Entities\LocationEntity
+    {
+        $model = $this->entity()::find($id);
+
+        if (!$model) {
+            return null;
+        }
+ 
+        return $this->mapper()::toEntity($model);
+    }
 }

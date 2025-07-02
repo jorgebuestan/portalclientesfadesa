@@ -3,16 +3,21 @@
 namespace Src\Appointment\Application\Services\Appointment;
 
 use Src\Appointment\Application\Dtos\AppointmentDto;
-use Src\Appointment\Domain\Exceptions\AppointmentOccupiedException;
-use Src\Appointment\Domain\Exceptions\AppointmentExcededLimitException;
 use Src\Appointment\Domain\Contracts\Repositories\Appointment\AppointmentRepository;
-use Illuminate\Support\Facades\Mail;
+use Src\Appointment\Domain\Contracts\Repositories\PlatformRepository;
+use Src\Appointment\Domain\Contracts\Repositories\LocationRepository;
+use Src\Appointment\Domain\Exceptions\AppointmentOccupiedException;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Src\Appointment\Infrastructure\Notifications\AppointmentTokenNotification;
 
 class AppointmentStoreService
 {
     public function __construct(
         protected AppointmentRepository $repository,
-        protected AppointmentSlotValidateService $appointmentSlotValidateService
+        protected AppointmentSlotValidateService $appointmentSlotValidateService,
+        protected PlatformRepository $platformRepository,
+        protected LocationRepository $locationRepository
     ) {}
     /*public function execute(AppointmentDto $appointmentDto)
     {
@@ -32,26 +37,75 @@ class AppointmentStoreService
     }*/
     public function execute(AppointmentDto $appointmentDto)
     {
+        Log::info('🔵 INICIO GUARDADO DE CITA', ['fecha' => $appointmentDto->date]);
+
+        // Verificar si el horario está ocupado
         if ($this->appointmentSlotValidateService->execute(
             $appointmentDto->platformId,
             $appointmentDto->date,
             $appointmentDto->startTime,
             $appointmentDto->endTime
         )) {
-            throw new AppointmentOccupiedException('El horario seleccionado ya esta ocupado');
-        } 
+            Log::warning('⛔ Horario ya ocupado', [
+                'platformId' => $appointmentDto->platformId,
+                'fecha' => $appointmentDto->date,
+                'hora' => $appointmentDto->startTime . '-' . $appointmentDto->endTime
+            ]);
+            throw new AppointmentOccupiedException('El horario seleccionado ya está ocupado');
+        }
 
+        // Convertir datos y generar código
         $data = $appointmentDto->toArray();
-
-        $codigo = strtoupper(bin2hex(random_bytes(4))); // Código de 8 caracteres
+        $codigo = strtoupper(bin2hex(random_bytes(4)));
         $data['codigo'] = $codigo;
 
-        $this->repository->store($data);
+        try {
+            $this->repository->store($data);
+            Log::info('✅ Cita almacenada con éxito', ['codigo' => $codigo]);
+        } catch (\Throwable $e) {
+            Log::error('❌ Error al guardar la cita', ['exception' => $e->getMessage()]);
+            throw $e;
+        }
 
-        $user = auth()->user();
+        $user = Auth::user();
+        Log::info('👤 Usuario autenticado', ['user_id' => $user->id, 'email' => $user->email]);
 
-        Mail::raw("Su código de validación es: $codigo", function ($message) use ($user) {
-            $message->to($user->email)->subject('Código de confirmación');
-        });
+        // Obtener datos de plataforma
+        $anden = 'Desconocido';
+        $locationName = 'Desconocida';
+
+        try {
+            $platform = $this->platformRepository->find($appointmentDto->platformId);
+            $anden = $platform?->name ?? 'Desconocido';
+
+            if ($platform?->locationId) {
+                $location = $this->locationRepository->find($platform->locationId);
+                $locationName = $location?->name ?? 'Desconocida';
+            }
+
+            Log::info('📦 Plataforma y Localidad obtenidas', [
+                'anden' => $anden,
+                'localidad' => $locationName
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('❌ Error al obtener plataforma/localidad', ['exception' => $e->getMessage()]);
+        }
+
+        // Preparar y enviar correo
+        try {
+            $details = [
+                'anden'     => $anden,
+                'localidad' => $locationName,
+                'hora'      => $appointmentDto->startTime . ' - ' . $appointmentDto->endTime,
+            ];
+
+            $user->notify(new AppointmentTokenNotification($codigo, $details));
+
+            Log::info('📧 Notificación enviada con éxito', ['email' => $user->email]);
+        } catch (\Throwable $e) {
+            Log::error('❌ Error al enviar la notificación', ['exception' => $e->getMessage()]);
+        }
+
+        Log::info('🟢 FIN GUARDADO DE CITA');
     }
 }
