@@ -30,38 +30,16 @@ class PermissionSeeder extends Seeder
     public function run()
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
-
-        $superadmin = Role::updateOrCreate(
-            ['name' => 'super-admin'],
-            ['type' => 'admin', 'description' => 'Super Administrador']
-        );
-
-        $admin = Role::updateOrCreate(
-            ['name' => 'administrador'],
-            ['type' => 'admin', 'description' => 'Administrador']
-        );
-
-        $cliente = Role::updateOrCreate(
-            ['name' => 'cliente'],
-            ['type' => 'customer', 'description' => 'Cliente']
-        );
-
+        Role::updateOrCreate(['name' => 'super-admin'], ['type' => 'admin', 'description' => 'Super Administrador']);
+        $admin = Role::updateOrCreate(['name' => 'administrador'], ['type' => 'admin', 'description' => 'Administrador']);
+        $customer =  Role::updateOrCreate(['name' => 'cliente'], ['type' => 'customer', 'description' => 'Cliente']);
         Schema::disableForeignKeyConstraints();
         Permission::truncate();
-
         foreach ($this->permissions as $permission) {
-            $permission(); // Ejecuta los seeders de módulos
+            $permission();
         }
-
+        $admin->syncPermissions(Permission::all()->pluck('id')->toArray());
+        $customer->syncPermissions(Permission::where('type', 'appointment')->pluck('id')->toArray());
         Schema::enableForeignKeyConstraints();
-
-        // Obtener permisos del módulo appointment
-        $appointmentPermissions = Permission::where('name', 'like', 'appointment.%')->get();
-
-        // Asignaciones de permisos
-        $superadmin->syncPermissions(Permission::all());           // Todos los permisos
-        $admin->syncPermissions(Permission::all());                // Mismos permisos que superadmin
-        $cliente->syncPermissions($appointmentPermissions);        // Solo appointment.*
     }
-
 }

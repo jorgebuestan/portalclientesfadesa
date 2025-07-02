@@ -48,13 +48,13 @@ class UserSeeder extends Seeder
             $user->assignRole('super-admin');
         }
         $clientes = User::factory()->createMany([
-            [
+            /*[
                 'name' => 'Jorge',
                 'lastname' => 'Buestan',
                 'username' => 'jbuestan2',
                 'email' => 'joros83@gmail.com',
                 'password' => Hash::make('admin123'),
-            ],
+            ],*/
             [
                 'name' => 'fguerra',
                 'lastname' => 'fguerra',

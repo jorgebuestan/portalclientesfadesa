@@ -37,7 +37,7 @@ class AppointmentCreateComponent extends Component
         $this->appointmentForm->reset('platform_id',  'start_time');
         $this->slots = [];
         // $this->dispatch('disabled-date', ['disabled' => false]);
-        $this->slots = $service->execute($this->appointmentForm->location_id, $this->appointmentForm->date);
+        $this->slots = toArray($service->execute($this->appointmentForm->location_id, $this->appointmentForm->date), true);
         $this->dispatch('disabled-date', false);
     }
     #[On('changeDate')]
@@ -47,7 +47,7 @@ class AppointmentCreateComponent extends Component
         //     return;
         // }
         $this->appointmentForm->reset('start_time');
-        $this->slots = $service->execute($this->appointmentForm->location_id, $this->appointmentForm->date);
+        $this->slots = toArray($service->execute($this->appointmentForm->location_id, $this->appointmentForm->date), true);
     }
 
     public function selectTime($startTime, $endTime, $platformId)
