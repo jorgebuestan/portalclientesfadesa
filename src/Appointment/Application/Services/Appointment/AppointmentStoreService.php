@@ -48,9 +48,10 @@ class AppointmentStoreService
 
         $this->repository->store($data);
 
-        // Enviar el código por correo
-        Mail::raw("Su código de validación es: $codigo", function ($message) use ($data) {
-            $message->to('jorge.buestan.v@gmail.com')->subject('Código de confirmación');
+        $user = auth()->user();
+
+        Mail::raw("Su código de validación es: $codigo", function ($message) use ($user) {
+            $message->to($user->email)->subject('Código de confirmación');
         });
     }
 }
