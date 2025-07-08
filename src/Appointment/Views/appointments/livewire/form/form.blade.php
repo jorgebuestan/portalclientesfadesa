@@ -28,8 +28,7 @@
           
              @php
     $isDisabled = !$puedeEditarHorario ? 'true' : 'false';
-@endphp
-
+@endphp 
 
 @if (!$editMode || $puedeEditarHorario)
     <x-ui.datepicker 

@@ -23,6 +23,7 @@ class AppointmentEditComponent extends AppointmentCreateComponent
     public bool $editMode = true;
     public AppointmentForm $appointmentForm;
     public bool $puedeEditarHorario = false;
+    public ?string $valorAnterior = null;
     public function mount($appointment = null)
     {
         $getAppointment = app(AppointmentGetService::class);
@@ -46,6 +47,7 @@ class AppointmentEditComponent extends AppointmentCreateComponent
         
 
         $this->appointmentForm->setEdit($data);
+        $valorAnterior = $this->appointmentForm->start_time;
         $this->changeDate(app(GetAllSlotAvailableService::class));
     }
     public function render()
