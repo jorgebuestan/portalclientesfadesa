@@ -4,16 +4,19 @@
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div class="md:col-span-2">
                 <x-select2 label="Seleccione localidad" id="locationSelect" required
-                    wire:model="appointmentForm.location_id" :disabled="$editMode" wire:change='changeLocation'
+                    wire:model="appointmentForm.location_id" :disabled="$editMode  && !$puedeEditarHorario" wire:change='changeLocation'
                     error="appointmentForm.location_id">
-                    <option value="" selected>-- Seleccionar --</option>
+                    <option value="" disabled>-- Seleccionar --</option>
                     @foreach ($locations as $location)
-                        <option value="{{ $location->id }}">{{ $location->city->name }} - {{ $location->name }}</option>
+                        <option value="{{ $location->id }}" 
+                                @selected($location->id == $appointmentForm->location_id)>
+                            {{ $location->city->name }} - {{ $location->name }}
+                        </option>
                     @endforeach
                 </x-select2>
             </div>
             {{-- <x-select label="Seleccione anden" id="andemForm" required wire:model.live="appointmentForm.platform_id"
-                :disabled="$editMode" wire:change="$dispatch('disabled-date', { disabled: false })"
+                :disabled="$editMode   && !$puedeEditarHorario" wire:change="$dispatch('disabled-date', { disabled: false })"
                 error="appointmentForm.platform_id">
                 <option value="" selected>-- Seleccionar --</option>
                 @foreach ($platforms as $platform)
@@ -22,18 +25,28 @@
             </x-select> --}}
             <x-input wire:model="appointmentForm.date" label="Fecha selecionada" type="text"
                 placeholder="Fecha selecionada" disabled error="appointmentForm.date" wire:change='changeDate' />
-            @if (!$editMode)
-                <div>
-                    <x-ui.datepicker model="appointmentForm.date" wire:change='changeDate' model="appointmentForm.date"
-                        placeholder="Seleccione fecha" min-date="{{ now()->format('Y-m-d') }}"
-                        label="Seleccione fecha"></x-ui.datepicker>
-                </div>
-            @endif
+          
+             @php
+    $isDisabled = !$puedeEditarHorario ? 'true' : 'false';
+@endphp
+
+
+@if (!$editMode || $puedeEditarHorario)
+    <x-ui.datepicker 
+    model="appointmentForm.date" 
+    wire:change="changeDate"
+    placeholder="Seleccione fecha" 
+    min-date="{{ now()->format('Y-m-d') }}"
+    label="Seleccione fecha"
+    inline="true"
+    :disabled="!$puedeEditarHorario" 
+/>
+@endif
             <div class="md:col-span-2">
                 <x-label>Seleccione horario</x-label>
                 <div class="grid grid-cols-4 gap-4">
                     @foreach ($slots as $time)
-                        <button @disabled($time['isOccupied'] || $time['blocked'] || $editMode) @class([
+                        <button @disabled($time['isOccupied'] || $time['blocked'] || ($editMode && !$puedeEditarHorario)) @class([
                             'rounded-full btn ',
                             'bg-primary text-white' => $time['start'] == $appointmentForm->start_time,
                             'bg-danger text-white' => $time['isOccupied'],

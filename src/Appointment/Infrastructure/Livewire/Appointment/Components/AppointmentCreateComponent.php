@@ -22,13 +22,23 @@ class AppointmentCreateComponent extends Component
     public array $slots = [];
     public bool $editMode = false;
     public AppointmentForm $appointmentForm;
+    public bool $puedeEditarHorario = false;
+
     public function mount($appointment = null)
     {
         $this->appointmentForm->date = now()->format('Y-m-d');
+
+        // Verifica si el usuario tiene permisos para editar horario
+        $user = auth()->user();
+        if ($user->hasRole('administrador') || $user->hasRole('super-admin')) {
+            $this->puedeEditarHorario = true;
+        }
     }
-    public function render()
+   public function render()
     {
-        return view('appointments.livewire.create-component');
+        return view('appointments.livewire.create-component', [
+            'puedeEditarHorario' => $this->puedeEditarHorario,
+        ]);
     }
     #[On('changeLocation')]
     public function changeLocation($value, GetAllSlotAvailableService $service)

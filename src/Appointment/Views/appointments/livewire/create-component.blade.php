@@ -13,7 +13,10 @@
             <x-form.primary-button wire:click.prevent="questionStore" type="submit" icon="fas fa-save"
                 class="mt-6 btn">Agendar turno</x-form.primary-button>
         @endif
-        <a class="mt-6 btn btn-dark">
+        <a href="{{ Auth::user()->hasRole('administrador') || Auth::user()->hasRole('super-admin') 
+             ? route('appointment.index') 
+             : route('appointment.me') }}"
+        class="mt-6 btn btn-dark">
             Cancelar
         </a>
     </div>

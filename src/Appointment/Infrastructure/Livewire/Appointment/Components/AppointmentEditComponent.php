@@ -15,26 +15,38 @@ use Src\Appointment\Application\Services\Appointment\AppointmentGetService;
 use Src\Appointment\Infrastructure\Livewire\Appointment\Forms\AppointmentForm;
 use Src\Appointment\Application\Services\Appointment\V2\GetAllSlotAvailableService;
 use Src\Appointment\Infrastructure\Livewire\Appointment\Traits\{WithCity, WithLocation};
+use Illuminate\Support\Facades\Auth;
 
 #[Title('- Actualizar turno')]
 class AppointmentEditComponent extends AppointmentCreateComponent
 {
     public bool $editMode = true;
     public AppointmentForm $appointmentForm;
+    public bool $puedeEditarHorario = false;
     public function mount($appointment = null)
     {
         $getAppointment = app(AppointmentGetService::class);
-        $data =  $getAppointment->execute($appointment,['platform'], isModel: false);
-        // dd($data);
+        $data =  $getAppointment->execute($appointment, ['platform'], isModel: false);
+
         if ($data->getStatus() !== 'pendiente') {
             return redirect()->route('appointment.me')
                 ->with('error', 'El turno ya fue ya no se puede modificar');
         }
+
+        // ✅ Verifica el rol
+        $user = Auth::user();
+        if ($user->hasRole('administrador') || $user->hasRole('super-admin')) {
+            $this->puedeEditarHorario = true;
+            $this->dispatch('disabled-date', ['disabled' => !$this->puedeEditarHorario]);
+        }
+
         $this->platforms = Platform::where('location_id', $data->getPlatformId())->get()->toArray();
-        $this->dispatch('disabled-date', ['disabled' => true]);
+
+        // 🔒 Solo deshabilita fecha si no puede editar
+        
+
         $this->appointmentForm->setEdit($data);
         $this->changeDate(app(GetAllSlotAvailableService::class));
-        $this->appointmentForm->setEdit($data);
     }
     public function render()
     {

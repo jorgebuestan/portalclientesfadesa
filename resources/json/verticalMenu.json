@@ -32,6 +32,13 @@
                 "name": "Lista de usuarios",
                 "icon": "fad fa-tools",
                 "can": "users.index"
+            },
+            {
+                "url": "/appointment",
+                "route": "appointment.index",
+                "name": "Todos los turnos",
+                "icon": "fas fa-list",
+                "can": "appointment.index"
             }
         ]
     },

@@ -15,7 +15,7 @@ class AppointmentForm extends Form
     #[Validate(rule: 'required', message: 'La ubicación es requerida')]
     public string $location_id = '';
     #[Validate(rule: 'required', message: 'El anden es requerido')]
-    public string $platform_id = '';
+    public ?string $platform_id = null;
 
     #[Validate(rule: 'required', message: 'La fecha es requerida')]
     #[Validate(rule: 'date', message: 'La fecha no tiene un formato valido')]
