@@ -28,7 +28,7 @@
           
              @php
     $isDisabled = !$puedeEditarHorario ? 'true' : 'false';
-@endphp 
+@endphp  
 
 @if (!$editMode || $puedeEditarHorario)
     <x-ui.datepicker 
@@ -40,14 +40,14 @@
     inline="true"
     :disabled="!$puedeEditarHorario" 
 />
-@endif
+
             <div class="md:col-span-2">
                 <x-label>Seleccione horario</x-label>
                 <div class="grid grid-cols-4 gap-4">
                     @foreach ($slots as $time)
                         <button @disabled($time['isOccupied'] || $time['blocked'] || ($editMode && !$puedeEditarHorario)) @class([
                             'rounded-full btn ',
-                            'bg-primary text-white' => $time['start'] == $appointmentForm->start_time,
+                            'bg-primary text-white' => \Carbon\Carbon::parse($time['start'])->format('H:i') === \Carbon\Carbon::parse($appointmentForm->start_time)->format('H:i'),
                             'bg-danger text-white' => $time['isOccupied'],
                             'btn-outline-primary' => !$time['isOccupied'],
                         ])
@@ -55,6 +55,7 @@
                     @endforeach
                 </div>
             </div>
+            @endif
         </div>
     </x-ui.card-form>
     {{-- <x-ui.card-form title="Información de despacho" description="Aquí podrás agregar información de despacho"

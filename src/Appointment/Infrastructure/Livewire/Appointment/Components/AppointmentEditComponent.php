@@ -46,9 +46,12 @@ class AppointmentEditComponent extends AppointmentCreateComponent
         // 🔒 Solo deshabilita fecha si no puede editar
         
 
-        $this->appointmentForm->setEdit($data);
-        $valorAnterior = $this->appointmentForm->start_time;
-        $this->changeDate(app(GetAllSlotAvailableService::class));
+       $this->appointmentForm->setEdit($data);
+
+// 🟡 Guarda antes de perderlo
+$this->valorAnterior = $this->appointmentForm->start_time;
+
+$this->changeDate(app(GetAllSlotAvailableService::class));
     }
     public function render()
     {

@@ -51,15 +51,29 @@ class AppointmentCreateComponent extends Component
         $this->dispatch('disabled-date', false);
     }
     #[On('changeDate')]
-    public function changeDate(GetAllSlotAvailableService $service)
-    {
-        // if ($this->appointmentForm->platform_id == '') {
-        //     return;
-        // }
-        $this->appointmentForm->reset('start_time');
-        $this->slots = toArray($service->execute($this->appointmentForm->location_id, $this->appointmentForm->date), true);
-    }
+public function changeDate(GetAllSlotAvailableService $service)
+{
+    $slotsDto = $service->execute($this->appointmentForm->location_id, $this->appointmentForm->date);
+    $this->slots = toArray($slotsDto, true);
 
+    // 🟡 Aquí usamos el valor anterior para asegurar que esté visible
+    if ($this->editMode && !$this->puedeEditarHorario && $this->valorAnterior) {
+        $yaExiste = collect($this->slots)->contains(fn($s) => $s['start'] === $this->valorAnterior);
+
+        if (!$yaExiste) {
+            $this->slots[] = [
+                'start' => $this->valorAnterior,
+                'end' => $this->appointmentForm->end_time,
+                'isOccupied' => false,
+                'blocked' => false,
+                'andensAvailable' => [],
+            ];
+        }
+
+        // 🔁 Asegura que se mantenga visible
+        $this->appointmentForm->start_time = $this->valorAnterior;
+    }
+}
     public function selectTime($startTime, $endTime, $platformId)
     {
         $this->appointmentForm->start_time = $startTime;
