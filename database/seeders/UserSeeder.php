@@ -49,7 +49,7 @@ class UserSeeder extends Seeder
         }
         $clientes = User::factory()->createMany([
             [
-                'name' => 'Jorge',
+                'name' => 'Jorge 2',
                 'lastname' => 'Buestan',
                 'username' => 'jbuestan2',
                 'email' => 'joros83@gmail.com',
