@@ -33,13 +33,23 @@ class PermissionSeeder extends Seeder
         Role::updateOrCreate(['name' => 'super-admin'], ['type' => 'admin', 'description' => 'Super Administrador']);
         $admin = Role::updateOrCreate(['name' => 'administrador'], ['type' => 'admin', 'description' => 'Administrador']);
         $customer =  Role::updateOrCreate(['name' => 'cliente'], ['type' => 'customer', 'description' => 'Cliente']);
+        $logistica = Role::updateOrCreate(['name' => 'logistica'], ['type' => 'logistica', 'description' => 'Logística']);
         Schema::disableForeignKeyConstraints();
         Permission::truncate();
         foreach ($this->permissions as $permission) {
             $permission();
         }
         $admin->syncPermissions(Permission::all()->pluck('id')->toArray());
-        $customer->syncPermissions(Permission::where('type', 'appointment')->pluck('id')->toArray());
+        //$customer->syncPermissions(Permission::where('type', 'appointment')->pluck('id')->toArray());
+        $customer->syncPermissions([
+            'appointment.module',
+            'appointment.create',
+            'appointment.show',
+            'appointment.edit',
+            'appointment.delete',
+            'appointment.me',
+        ]);
+        $logistica->syncPermissions(['appointment.module', 'appointment.index' ]);
         Schema::enableForeignKeyConstraints();
     }
 }

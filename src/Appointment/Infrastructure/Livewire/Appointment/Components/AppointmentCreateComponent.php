@@ -13,6 +13,7 @@ use Src\Appointment\Domain\Exceptions\AppointmentExcededLimitException;
 use Src\Appointment\Infrastructure\Livewire\Appointment\Forms\AppointmentForm;
 use Src\Appointment\Application\Services\Appointment\V2\GetAllSlotAvailableService;
 use Src\Appointment\Infrastructure\Livewire\Appointment\Traits\{WithCity, WithLocation};
+use Illuminate\Validation\ValidationException;
 
 #[Title('- Generar turno')]
 class AppointmentCreateComponent extends Component
@@ -90,13 +91,46 @@ public function changeDate(GetAllSlotAvailableService $service)
             ->onConfirm('store')
             ->show();
     }
+    
     #[On('store')]
     public function store()
     {
         DB::beginTransaction();
         try {
             $this->appointmentForm->validate();
+
+            // Validar que exista al menos un producto
+            if (empty($this->appointmentForm->products)) {
+                LivewireAlert::title('Debe ingresar al menos un producto.')
+                    ->warning()
+                    ->toast()
+                    ->position('top-end')
+                    ->show();
+                DB::rollBack();
+                return;
+            }
+
+            // Validar que los campos del producto estén completos
+            foreach ($this->appointmentForm->products as $i => $producto) {
+                if (
+                    empty(trim($producto['name'] ?? '')) ||
+                    empty(trim($producto['sku_customer'] ?? '')) ||
+                    empty(trim($producto['purchase_order'] ?? '')) ||
+                    empty(trim($producto['market'] ?? '')) ||
+                    empty($producto['quantity'])
+                ) {
+                    LivewireAlert::title('Todos los campos del producto son obligatorios.')
+                        ->warning()
+                        ->toast()
+                        ->position('top-end')
+                        ->show();
+                    DB::rollBack();
+                    return;
+                }
+            }
+
             $this->appointmentForm->store();
+
             LivewireAlert::title('Turno creado correctamente')
                 ->success()
                 ->toast()
@@ -120,7 +154,7 @@ public function changeDate(GetAllSlotAvailableService $service)
                 ->show();
         } catch (\Throwable $th) {
             DB::rollBack();
-            LivewireAlert::title('Ocurrio un error al crear el turno, por favor intente nuevamente o contacte al administrador')
+            LivewireAlert::title('Ocurrió un error al crear el turno, por favor intente nuevamente o contacte al administrador')
                 ->error()
                 ->toast()
                 ->position('top-end')

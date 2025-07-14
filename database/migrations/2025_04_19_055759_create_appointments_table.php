@@ -29,6 +29,7 @@ return new class extends Migration
             $table->json('products')->nullable();
             $table->longText('observations')->nullable();
             $table->string('status')->default('pendiente');
+            $table->string('orden_despacho')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

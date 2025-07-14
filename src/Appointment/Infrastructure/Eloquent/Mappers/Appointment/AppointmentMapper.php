@@ -29,7 +29,8 @@ class AppointmentMapper extends ModelMapperAbstract
             $appointment['plate'],
             $appointment['products'],
             $appointment['observations'],
-            $appointment['status'],
+            $appointment['status'], 
+            $appointment['orden_despacho'],
             $platform
         );
     }

@@ -67,13 +67,75 @@ $this->changeDate(app(GetAllSlotAvailableService::class));
             ->onConfirm('updateAppointment')
             ->show();
     }
+
     #[On('updateAppointment')]
     public function updateAppointment()
     {
         DB::beginTransaction();
         try {
             $this->appointmentForm->validate();
+
+            // Validar localidad
+            if (empty($this->appointmentForm->location_id)) {
+                LivewireAlert::title('Debe seleccionar una localidad.')
+                    ->warning()->toast()->position('top-end')->show();
+                DB::rollBack();
+                return;
+            }
+
+            // Validar fecha
+            if (empty($this->appointmentForm->date)) {
+                LivewireAlert::title('Debe seleccionar una fecha.')
+                    ->warning()->toast()->position('top-end')->show();
+                DB::rollBack();
+                return;
+            }
+
+            // Validar horario
+            if (
+                !$this->appointmentForm->start_time || 
+                trim($this->appointmentForm->start_time) === '' ||
+                !$this->appointmentForm->end_time || 
+                trim($this->appointmentForm->end_time) === ''
+            ) {
+                LivewireAlert::title('Debe seleccionar un horario válido.')
+                    ->warning()->toast()->position('top-end')->show();
+                DB::rollBack();
+                return;
+            }
+
+            // Validar que exista al menos un producto
+            if (empty($this->appointmentForm->products)) {
+                LivewireAlert::title('Debe ingresar al menos un producto.')
+                    ->warning()
+                    ->toast()
+                    ->position('top-end')
+                    ->show();
+                DB::rollBack();
+                return;
+            }
+
+            // Validar que los campos del producto estén completos
+            foreach ($this->appointmentForm->products as $i => $producto) {
+                if (
+                    empty(trim($producto['name'] ?? '')) ||
+                    empty(trim($producto['sku_customer'] ?? '')) ||
+                    empty(trim($producto['purchase_order'] ?? '')) ||
+                    empty(trim($producto['market'] ?? '')) ||
+                    empty($producto['quantity'])
+                ) {
+                    LivewireAlert::title("Todos los campos del producto en la fila " . ($i + 1) . " son obligatorios.")
+                        ->warning()
+                        ->toast()
+                        ->position('top-end')
+                        ->show();
+                    DB::rollBack();
+                    return;
+                }
+            }
+
             $this->appointmentForm->update();
+
             LivewireAlert::title('Turno actualizado correctamente')
                 ->success()
                 ->toast()
@@ -97,11 +159,12 @@ $this->changeDate(app(GetAllSlotAvailableService::class));
                 ->show();
         } catch (\Throwable $th) {
             DB::rollBack();
-            LivewireAlert::title('Ocurrio un error al actualizar el turno, por favor intente nuevamente o contacte al administrador')
+            LivewireAlert::title('Ocurrió un error al actualizar el turno, por favor intente nuevamente o contacte al administrador')
                 ->error()
                 ->toast()
                 ->position('top-end')
                 ->show();
         }
     }
+
 }

@@ -96,6 +96,9 @@
                                     </td>
                                 @endif
                                 @foreach ($this->getColumns() as $column)
+                                @php
+    \Log::debug('Valor orden_despacho:', ['valor' => $row->orden_despacho ?? 'NO DEFINIDO']);
+@endphp
                                     @if ($column->getVisible())
                                         @php
                                             $class = $column->getClass($row);

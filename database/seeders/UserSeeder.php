@@ -66,6 +66,23 @@ class UserSeeder extends Seeder
         ]);
         foreach ($clientes as $cliente) {
             $cliente->assignRole('cliente');
+        } 
+
+        $logisticas = User::factory()->createMany([
+            [
+                'name' => 'Logistica',
+                'lastname' => 'Fadesa',
+                'username' => 'logistica',
+                'email' => 'jbuestan@est.ecotec.edu.ec',
+                'password' => Hash::make('logistica123'),
+            ] 
+        ]);
+
+        foreach ($logisticas as $logistica) {
+            // Limpia y vuelve a asignar el rol para asegurar que herede los permisos actuales del rol
+            $logistica->syncRoles([]);
+            $logistica->assignRole('logistica');
         }
+
     }
 }

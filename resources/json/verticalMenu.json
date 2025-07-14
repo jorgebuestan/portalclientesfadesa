@@ -32,14 +32,7 @@
                 "name": "Lista de usuarios",
                 "icon": "fad fa-tools",
                 "can": "users.index"
-            },
-            {
-                "url": "/appointment",
-                "route": "appointment.index",
-                "name": "Todos los turnos",
-                "icon": "fas fa-list",
-                "can": "appointment.index"
-            }
+            } 
         ]
     },
     {
@@ -68,6 +61,13 @@
                 "name": "Mis turnos",
                 "icon": "fad fa-tools",
                 "can": "appointment.me"
+            },
+            {
+                "url": "/appointment",
+                "route": "appointment.index",
+                "name": "Turnos agendados por CLientes",
+                "icon": "fas fa-list",
+                "can": "appointment.index"
             }
         ]
     } 

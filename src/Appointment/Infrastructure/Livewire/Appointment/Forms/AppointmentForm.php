@@ -41,6 +41,7 @@ class AppointmentForm extends Form
     public array $products = [];
 
     public string $observations = '';
+    public string $orden_despacho = '';
 
     public function store()
     {
@@ -78,6 +79,7 @@ class AppointmentForm extends Form
         $this->plate = $entity->getPlate();
         $this->products = $entity->getProducts();
         $this->observations = $entity->getObservations();
+        $this->orden_despacho = $entity->getOrdenDespacho();
     }
     public function update()
     {

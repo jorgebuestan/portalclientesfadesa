@@ -28,7 +28,8 @@ class AppointmentDto extends Data
         public string $driverDocument = '',
         public string $plate = '',
         public array $products = [],
-        public string $observations = ''
+        public string $observations = '',
+        public ?string $orden_despacho = null,
 
     ) {}
 }

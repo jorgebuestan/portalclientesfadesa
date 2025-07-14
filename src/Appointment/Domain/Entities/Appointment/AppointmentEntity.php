@@ -33,6 +33,7 @@ class AppointmentEntity extends Data
         protected array $products = [],
         protected string $observations = '',
         protected string $status = '',
+        protected ?string $orden_despacho = null,
         protected PlatformEntity|null $platform = null
     ) {}
 
@@ -180,6 +181,14 @@ class AppointmentEntity extends Data
     public function getStatus()
     {
         return $this->status;
+    }
+
+    /**
+     * Get the value of orden_despacho
+     */
+    public function getOrdenDespacho()
+    {
+        return $this->orden_despacho;
     }
 
     /**

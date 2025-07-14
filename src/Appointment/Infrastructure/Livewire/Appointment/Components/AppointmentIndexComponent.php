@@ -14,8 +14,8 @@ class AppointmentIndexComponent extends DataTableComponent
 {
     protected string $model = Appointment::class;
 
-    public string $title = '- Todos los turnos';
-    public string $titleList = 'Turnos agendados (Todos los clientes)';
+    public string $title = '- Turnos agendados por Clientes';
+    public string $titleList = 'Turnos agendados por Clientes';
 
     // 🔑 Solución al error de ambigüedad: prefijar ID principal
     public string $primaryKey = 'appointments.id';
@@ -26,7 +26,7 @@ class AppointmentIndexComponent extends DataTableComponent
             ->join('platforms as p', 'p.id', '=', 'appointments.platform_id')
             ->join('users as u', 'u.id', '=', 'appointments.user_id')
             ->select([
-                'appointments.*',
+                'appointments.*', 
                 'p.name as platform_name',
                 'u.name as user_name'
             ]);
@@ -34,12 +34,14 @@ class AppointmentIndexComponent extends DataTableComponent
 
     public function columns(): array
 {
+    Log::debug('Columnas activas:', ['user' => auth()->user()?->getRoleNames(), 'orden_despacho' => true]);
     return [
     Column::make('ID', 'appointments.id'),
 
     // No aplicar búsqueda ni orden porque son alias de un JOIN
     Column::make('Cliente', 'u.name')->label(fn($record) => $record->user_name),
     Column::make('Andén', 'p.name')->label(fn($record) => $record->platform_name),
+    Column::make('Cod. Transportista', 'appointments.codigo'),
 
     Column::make('Fecha', 'appointments.date'),
     Column::make('Inicio', 'appointments.start_time'),
@@ -49,41 +51,98 @@ class AppointmentIndexComponent extends DataTableComponent
         ->class('text-center')
         ->label(fn($record) => count($record->products)),
 
+   Column::make('Orden de Despacho', 'appointments.orden_despacho')
+    ->label(function ($record) {
+        if (auth()->user()?->hasRole(['administrador', 'super-admin'])) {
+            return '<input type="text" 
+                           class="form-control"
+                           value="'.e($record->orden_despacho).'"
+                           wire:change=\'actualizarOrdenDespacho('.$record->id.', $event.target.value)\' />';
+        } else {
+            return e($record->orden_despacho ?? '-');
+        }
+    }),
+
+       
+
     Column::make('Estado', 'appointments.status'),
+
+    
 ];
+}
+
+protected $listeners = ['actualizarOrdenDespacho'];
+
+public function actualizarOrdenDespacho($id, $valor)
+{
+    if (!auth()->user()?->hasRole(['administrador', 'super-admin'])) {
+        abort(403);
+    }
+
+    $appointment = \Src\Appointment\Infrastructure\Eloquent\Models\Appointment\Appointment::find($id);
+
+    if ($appointment) {
+        $appointment->orden_despacho = $valor;
+         $appointment->status = $valor === '' ? 'pendiente' : 'en proceso';
+        $appointment->save();
+        LivewireAlert::title('Orden de despacho actualizada.')
+    ->success()
+    ->toast()
+    ->position('top-end')
+    ->show();
+    } else {
+        LivewireAlert::title('No se encontró el turno.')
+    ->error()
+    ->toast()
+    ->position('top-end')
+    ->show();
+    }
 }
 
     public function actions(): array
     {
         return [
-            Action::make('Editar Turno')
-                ->tooltip("Editar Turno")
-                ->icon("fas fa-edit")
-                ->color("warning")
-                ->show(fn($record): bool => can('appointment.edit') && $record->status === 'pendiente')
-                ->url(fn(Appointment $record): string => route('appointment.edit', $record->id)), // ✅ Corregido aquí
 
-            Action::make('Eliminar Turno')
-                ->tooltip("Eliminar Turno")
-                ->icon("fas fa-trash")
-                ->color("danger")
-                ->show(fn($record): bool => can('appointment.delete') && $record->status === 'pendiente')
-                ->event('questionDelete', fn(Appointment $record): string => $record->id), // ✅ match event name
+    Action::make('Editar Turno')
+        ->tooltip("Editar Turno")
+        ->icon("fas fa-edit")
+        ->color("warning")
+        ->show(fn($record): bool =>
+            auth()->user()?->hasRole(['super-admin', 'administrador']) &&
+            $record->status === 'pendiente'
+        )
+        ->url(fn(Appointment $record): string => route('appointment.edit', $record->id)),
 
-            Action::make('Marcar Realizado')
-                ->tooltip("Marcar como realizado")
-                ->icon("fas fa-check")
-                ->color("success")
-                ->show(fn($record): bool => can('appointment.edit') && $record->status === 'pendiente')
-                ->event('markDone', fn(Appointment $record): string => $record->id),
+    Action::make('Eliminar Turno')
+        ->tooltip("Eliminar Turno")
+        ->icon("fas fa-trash")
+        ->color("danger")
+        ->show(fn($record): bool =>
+            auth()->user()?->hasRole(['super-admin', 'administrador']) &&
+            $record->status === 'pendiente'
+        )
+        ->event('questionDelete', fn(Appointment $record): string => $record->id),
 
-            Action::make('Desmarcar Realizado')
-                ->tooltip("Desmarcar como realizado")
-                ->icon("fas fa-undo")
-                ->color("secondary")
-                ->show(fn($record): bool => can('appointment.edit') && $record->status === 'realizado')
-                ->event('unmarkDone', fn(Appointment $record): string => $record->id),
-        ];
+    Action::make('Marcar Realizado')
+        ->tooltip("Marcar como realizado")
+        ->icon("fas fa-check")
+        ->color("success")
+        ->show(fn($record): bool =>
+            auth()->user()?->hasRole('logistica') &&
+            $record->status === 'en proceso'
+        )
+        ->event('markDone', fn(Appointment $record): string => $record->id),
+
+    Action::make('Desmarcar Realizado')
+        ->tooltip("Desmarcar como realizado")
+        ->icon("fas fa-undo")
+        ->color("secondary")
+        ->show(fn($record): bool =>
+            auth()->user()?->hasRole('logistica') &&
+            $record->status === 'realizado'
+        )
+        ->event('unmarkDone', fn(Appointment $record): string => $record->id),
+];
     }
 
     public function markDone(Appointment $record)
@@ -108,7 +167,7 @@ class AppointmentIndexComponent extends DataTableComponent
     public function unmarkDone(Appointment $record)
     {
         try {
-            $record->update(['status' => 'pendiente']);
+            $record->update(['status' => 'en proceso']);
             LivewireAlert::title('Turno desmarcado como realizado.')
                 ->success()
                 ->toast()
