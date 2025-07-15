@@ -65,20 +65,22 @@ class TransportistCreateComponent extends Component
 
     public function save(TransportistStoreService $service)
     {
+        $this->codigo = trim($this->codigo);
+        
         $this->validate();
 
         $path = $this->foto ? $this->foto->store('transportists', 'public') : null;
 
         $service->execute([
-            'codigo' => $this->codigo,
-            'cedula' => $this->cedula,
-            'nombre' => $this->nombre,
-            'celular' => $this->celular,
-            'vehiculo' => $this->vehiculo,
-            'placa_vehiculo' => $this->placa_vehiculo,
-            'transporte' => $this->transporte,
-            'destino' => $this->destino,
-            'observaciones' => $this->observaciones,
+        'codigo'         => trim($this->codigo),
+        'cedula'         => trim($this->cedula),
+        'nombre'         => trim($this->nombre),
+        'celular'        => trim($this->celular),
+        'vehiculo'       => trim($this->vehiculo),
+        'placa_vehiculo' => trim($this->placa_vehiculo),
+        'transporte'     => trim($this->transporte),
+        'destino'        => trim($this->destino),
+        'observaciones'  => trim($this->observaciones),
             'foto' => $path,
         ]);
 

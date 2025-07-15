@@ -10,6 +10,7 @@ use Src\Shared\Infrastructure\Livewire\DataTableComponent;
 use Src\Appointment\Domain\Exceptions\AppointmentException;
 use Src\Appointment\Infrastructure\Eloquent\Models\Appointment\Appointment;
 use Src\Appointment\Application\Services\Appointment\AppointmentDeleteService;
+use Illuminate\Support\Str;
 
 class MyAppointmentsComponent extends DataTableComponent
 {
@@ -48,13 +49,20 @@ class MyAppointmentsComponent extends DataTableComponent
                     return count($record->products);
                 }),
             Column::make('Estado', 'appointments.status')
-                ->badge()
                 ->class('capitalize text-center')
-                ->color(fn(string $state): string => match ($state) {
-                    'pendiente' => 'warning',
-                    'cancelada' => 'danger',
-                    default => 'primary',
-                })
+                ->label(function ($record) {
+                    $state = $record->status;
+
+                    $color = match ($state) {
+                        'pendiente'   => 'warning',
+                        'en proceso'  => 'info',
+                        'despachado'  => 'success',
+                        'cancelada'   => 'danger',
+                        default       => 'secondary',
+                    };
+
+                    return '<div wire:poll.15s><span class="badge badge-outline-' . $color . '">' . e(Str::ucfirst($state)) . '</span></div>';
+                }),
 
         ];
     }

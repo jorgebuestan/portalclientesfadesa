@@ -65,7 +65,7 @@
             {
                 "url": "/appointment",
                 "route": "appointment.index",
-                "name": "Turnos agendados por CLientes",
+                "name": "Turnos agendados por Clientes",
                 "icon": "fas fa-list",
                 "can": "appointment.index"
             }
