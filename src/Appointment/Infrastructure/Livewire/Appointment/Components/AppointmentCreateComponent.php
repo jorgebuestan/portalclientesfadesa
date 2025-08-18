@@ -31,9 +31,9 @@ class AppointmentCreateComponent extends Component
 
         // Verifica si el usuario tiene permisos para editar horario
         $user = auth()->user();
-        if ($user->hasRole('administrador') || $user->hasRole('super-admin')) {
+        /*if ($user->hasRole('administrador') || $user->hasRole('super-admin')) {
             $this->puedeEditarHorario = true;
-        }
+        }*/
     }
    public function render()
     {
@@ -49,6 +49,7 @@ class AppointmentCreateComponent extends Component
         $this->slots = [];
         // $this->dispatch('disabled-date', ['disabled' => false]);
         $this->slots = toArray($service->execute($this->appointmentForm->location_id, $this->appointmentForm->date), true);
+        $this->puedeEditarHorario = true;
         $this->dispatch('disabled-date', false);
     }
     #[On('changeDate')]
@@ -111,13 +112,24 @@ public function changeDate(GetAllSlotAvailableService $service)
             }
 
             // Validar que los campos del producto estén completos
+           $allowedUnits = ['kilos', 'unidades', 'cajas', 'paquetes', 'toneladas', 'litros'];
+
             foreach ($this->appointmentForm->products as $i => $producto) {
+                $name           = trim($producto['name'] ?? '');
+                $sku            = trim($producto['sku_customer'] ?? '');
+                $po             = trim($producto['purchase_order'] ?? '');
+                $market         = trim($producto['market'] ?? '');
+                $quantity       = $producto['quantity'] ?? null;
+                $unitRaw        = $producto['unit'] ?? '';
+                $unit           = trim(is_string($unitRaw) ? $unitRaw : '');
+
                 if (
-                    empty(trim($producto['name'] ?? '')) ||
-                    empty(trim($producto['sku_customer'] ?? '')) ||
-                    empty(trim($producto['purchase_order'] ?? '')) ||
-                    empty(trim($producto['market'] ?? '')) ||
-                    empty($producto['quantity'])
+                    $name === '' ||
+                    $sku === '' ||
+                    $po === '' ||
+                    $market === '' ||
+                    empty($quantity) ||
+                    !in_array($unit, $allowedUnits, true)
                 ) {
                     LivewireAlert::title('Todos los campos del producto son obligatorios.')
                         ->warning()

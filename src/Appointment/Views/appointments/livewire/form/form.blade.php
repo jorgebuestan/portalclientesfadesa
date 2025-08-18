@@ -92,6 +92,7 @@
                         <th class="text-center">SKU Cliente</th>
                         <th class="text-center">Nombre</th>
                         <th class="text-center">Cantidad</th>
+                        <th class="text-center">Unidad</th> 
                         <th class="text-center">Mercado</th>
                         <th class="text-center"></th>
                     </tr>
@@ -121,6 +122,22 @@
                                     class="text-right form-control-sm" x-mask="999"
                                     error="appointmentForm.products.{{ $loop->index }}.quantity"
                                     placeholder="Ingrese el valor"></x-input>
+                            </td>
+                            <td class="text-primary">
+                                <x-select
+                                    wire:model="appointmentForm.products.{{ $loop->index }}.unit"
+                                    class="form-control-sm"
+                                    error="appointmentForm.products.{{ $loop->index }}.unit"
+                                    required
+                                >
+                                    <option value="" disabled selected>-- Unidad --</option>
+                                    <option value="kilos">Kilos</option>
+                                    <option value="unidades">Unidades</option>
+                                    <option value="cajas">Cajas</option>
+                                    <option value="paquetes">Paquetes</option>
+                                    <option value="toneladas">Toneladas</option>
+                                    <option value="litros">Litros</option>
+                                </x-select>
                             </td>
                             <td class="text-primary">
                                 <x-input wire:model="appointmentForm.products.{{ $loop->index }}.market"
@@ -178,6 +195,7 @@
                     sku_customer: '',
                     name: '',
                     quantity: '',
+                    unit: '',
                     market: ''
                 });
             },

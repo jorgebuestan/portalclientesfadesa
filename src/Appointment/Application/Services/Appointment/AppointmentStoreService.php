@@ -93,10 +93,22 @@ class AppointmentStoreService
 
         // Preparar y enviar correo
         try {
+
+            $products = $data['products'] ?? [];
+            if (is_string($products)) {
+                $decoded = json_decode($products, true);
+                if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                    $products = $decoded;
+                } else {
+                    $products = [];
+                }
+            }
+
             $details = [
                 'anden'     => $anden,
                 'localidad' => $locationName,
                 'hora'      => $appointmentDto->startTime . ' - ' . $appointmentDto->endTime,
+                'products'  => $products, 
             ];
 
             $user->notify(new AppointmentTokenNotification($codigo, $details));

@@ -37,16 +37,16 @@ class PlatformSeeder extends Seeder
             });*/
         $plataformas = [
             [
-                'name' => 'Fadesa Gye 1',
+                'name' => 'Andén 1 Metales',
                 'location_id' => 1,
                 'status' => 'activo',
             ],
             [
-                'name' => 'Fadesa Gye 2',
+                'name' => 'Andén 2 Metales',
                 'location_id' => 1,
                 'status' => 'activo',
             ],
-            [
+            /*[
                 'name' => 'Fadesa Gye 3',
                 'location_id' => 1,
                 'status' => 'activo',
@@ -115,18 +115,18 @@ class PlatformSeeder extends Seeder
                 'name' => 'Fadesa Quito 4',
                 'location_id' => 4,
                 'status' => 'activo',
-            ], 
+            ], */
             [
-                'name' => 'Fadesa Manta 1',
-                'location_id' => 5,
+                'name' => 'Andén 1 Manta',
+                'location_id' => 2,
                 'status' => 'activo',
             ],
             [
-                'name' => 'Fadesa Manta 2',
-                'location_id' => 5,
+                'name' => 'Andén 2 Manta',
+                'location_id' => 2,
                 'status' => 'activo',
             ],
-            [
+            /*[
                 'name' => 'Fadesa Manta 3',
                 'location_id' => 5,
                 'status' => 'activo',
@@ -175,7 +175,7 @@ class PlatformSeeder extends Seeder
                 'name' => 'Fadesa Peru 4',
                 'location_id' => 7,
                 'status' => 'activo',
-            ], 
+            ],*/
         ];  
 
         // Crea las plataformas con datos específicos

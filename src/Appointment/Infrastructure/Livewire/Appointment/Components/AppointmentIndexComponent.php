@@ -82,7 +82,8 @@ class AppointmentIndexComponent extends DataTableComponent
                         default       => 'secondary',
                     };
 
-                    return '<div wire:poll.15s><span class="badge badge-outline-' . $color . '">' . e(Str::ucfirst($state)) . '</span></div>';
+                    //return '<div wire:poll.15s><span class="badge badge-outline-' . $color . '">' . e(Str::ucfirst($state)) . '</span></div>';
+                    return '<span class="badge badge-outline-' . $color . '">' . e(Str::ucfirst($state)) . '</span>';
                 }),
         
         ];
