@@ -112,7 +112,7 @@ public function changeDate(GetAllSlotAvailableService $service)
             }
 
             // Validar que los campos del producto estén completos
-           $allowedUnits = ['kilos', 'unidades', 'cajas', 'paquetes', 'toneladas', 'litros'];
+           $allowedUnits = ['cajas', 'kilos', 'litros', 'pallets', 'paquetes', 'toneladas', 'ts', 'unidades'];
 
             foreach ($this->appointmentForm->products as $i => $producto) {
                 $name           = trim($producto['name'] ?? '');
