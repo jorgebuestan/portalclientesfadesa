@@ -4,49 +4,69 @@
     'required' => false,
     'label' => null,
     'inline' => false,
-    'customEventName' => null,
+    'customEventName' => null, // nombre del evento Livewire a disparar
 ])
-<div x-data="{
-    model: @entangle($attributes->wire('model')),
-    eventName: @js($attributes->wire('change')) ?? 'select2Change',
-}" x-init="select2 = $($refs.select)
-    .select2({
-        theme: 'tailwindcss-3',
-        disabled: @js($disabled),
-    });
-select2.val(model).trigger('change');
 
-select2.on('select2:select', (event) => {
-    if (event.target.hasAttribute('multiple')) {
-        model = Array.from(event.target.options).filter(option => option.selected).map(option => option.value);
-    } else {
-        model = event.params.data.id
-    }
-});
-select2.on('select2:unselect', (event) => {
-    if (event.target.hasAttribute('multiple')) {
-        model = Array.from(event.target.options).filter(option => option.selected).map(option => option.value);
-    } else {
-        model = event.params.data.id
-    }
-});
-$watch('model', (value) => {
-    select2.val(value).trigger('change');
-    console.log(value, eventName);
-    $wire.dispatch(eventName.value, {
-        value: value
-    });
-});" class="w-full">
+<div
+    x-data="{
+        model: @entangle($attributes->wire('model')).live,
+        eventName: @js($customEventName ?? 'select2Change'),
+        select2: null,
+    }"
+
+    x-init="
+        // inicializa select2
+        select2 = $($refs.select).select2({
+            theme: 'tailwindcss-3',
+            disabled: @js($disabled),
+            width: '100%',
+        });
+
+        // set inicial
+        select2.val(model).trigger('change');
+
+        // cuando select2 cambia -> actualiza modelo Alpine
+        select2.on('select2:select select2:unselect', (event) => {
+            if (event.target.hasAttribute('multiple')) {
+                model = Array.from(event.target.options)
+                    .filter(o => o.selected)
+                    .map(o => o.value);
+            } else {
+                model = event.params.data.id;
+            }
+        });
+
+        // cuando Alpine cambia -> sincroniza select2 y avisa a Livewire
+        $watch('model', (value) => {
+            select2.val(value).trigger('change');
+            $wire.dispatch(eventName, { value });
+        });
+    "
+
+    class="w-full"
+>
+    {{-- Label --}}
     @if ($label)
-        <x-label :required="$required" @class(['w-1/3 my-auto md:text-right' => $inline])>
+        <x-label
+            :required="$required"
+            @class(['w-1/3 my-auto md:text-right' => $inline])
+        >
             {{ $label }}
         </x-label>
     @endif
+
+    {{-- Select --}}
     <div class="w-full" wire:ignore>
-        <select x-ref="select" class="w-full">
+        <select
+            x-ref="select"
+            {{ $attributes->except(['wire:model']) }}
+            class="w-full"
+        >
             {{ $slot }}
         </select>
     </div>
+
+    {{-- Error --}}
     @error($error)
         <span class="text-danger">{{ $message }}</span>
     @enderror

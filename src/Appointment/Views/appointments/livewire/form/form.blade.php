@@ -3,13 +3,16 @@
         icon="fad fa-calendar-check">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div class="md:col-span-2">
-                <x-select2 label="Seleccione localidad" id="locationSelect" required
-                    wire:model="appointmentForm.location_id" :disabled="$editMode  && !$puedeEditarHorario" wire:change='changeLocation'
-                    error="appointmentForm.location_id">
+                <x-select2
+                    label="Seleccione localidad"
+                    wire:model="appointmentForm.location_id"
+                    customEventName="changeLocation"
+                    :disabled="$editMode && !$puedeEditarHorario"
+                    error="appointmentForm.location_id"
+                >
                     <option value="" disabled>-- Seleccionar --</option>
                     @foreach ($locations as $location)
-                        <option value="{{ $location->id }}" 
-                                @selected($location->id == $appointmentForm->location_id)>
+                        <option value="{{ $location->id }}">
                             {{ $location->city->name }} - {{ $location->name }}
                         </option>
                     @endforeach
