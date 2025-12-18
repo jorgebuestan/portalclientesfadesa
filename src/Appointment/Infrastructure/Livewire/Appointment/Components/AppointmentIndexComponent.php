@@ -102,30 +102,16 @@ class AppointmentIndexComponent extends DataTableComponent
 
         if ($changed) {
             $html .= '
-                <select class="form-control"
-                    wire:model="draftMotivo.'.$id.'"
-                >
-                    <option value="">-- Razón del cambio --</option>
-                    <option value="error">Error</option>
-                    <option value="stock">Stock</option>
-                    <option value="cliente">Cliente</option>
-                    <option value="otro">Otro</option>
-                </select>
-            ';
+    <select class="form-control"
+        wire:model="draftMotivo.'.$id.'"
+    >
+        <option value="">-- Razón del cambio --</option>
+        <option value="error">Error</option>
+        <option value="stock">Stock</option>
+        <option value="cliente">Cliente</option>
+        <option value="otro">Otro</option>
+    </select>
 
-            if ($motivo === 'otro') {
-                $html .= '
-                    <input
-    id="od_input_'.$id.'"
-    type="text"
-    class="form-control"
-    value="'.e($current).'"
-    wire:change="setOrdenDraft('.$id.', $event.target.value)"
-/>
-                ';
-            }
-
-            $html .= '
     <div class="d-flex gap-2 w-100">
         <button type="button"
             class="btn btn-sm btn-primary flex-fill"
@@ -374,14 +360,7 @@ public function guardarOrdenDespacho(int $id): void
             ->warning()->toast()->position('top-end')->show();
         return;
     }
-
-    // Si quieres obligar detalle cuando es "otro":
-    if ($motivo === 'otro' && trim((string)$detalle) === '') {
-        LivewireAlert::title('Debes ingresar el detalle cuando la razón es "Otro".')
-            ->warning()->toast()->position('top-end')->show();
-        return;
-    }
-
+ 
     // Guardar nueva orden
     $appointment->orden_despacho = $nuevo;
 
