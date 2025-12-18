@@ -18,6 +18,10 @@ class AppointmentIndexComponent extends DataTableComponent
     public string $title = '- Turnos agendados por Clientes';
     public string $titleList = 'Turnos agendados por Clientes';
 
+    public array $draftOrden = [];          // [appointment_id => '702000124']
+    public array $draftMotivo = [];         // [appointment_id => 'error|stock|cliente|otro']
+    public array $draftMotivoDetalle = [];  // [appointment_id => 'texto si es otro']
+
     // 🔑 Solución al error de ambigüedad: prefijar ID principal
     public string $primaryKey = 'appointments.id';
 
@@ -57,7 +61,7 @@ class AppointmentIndexComponent extends DataTableComponent
                 ->class('text-center')
                 ->label(fn($record) => count($record->products)),
 
-            Column::make('Orden de Despacho', 'appointments.orden_despacho')
+            /*Column::make('Orden de Despacho', 'appointments.orden_despacho')
                 ->label(function ($record) {
                     if (auth()->user()?->hasRole(['administrador', 'super-admin'])) {
                         return '<input type="text" 
@@ -67,7 +71,97 @@ class AppointmentIndexComponent extends DataTableComponent
                     } else {
                         return e($record->orden_despacho ?? '-');
                     }
-                }), 
+                }), */
+
+            Column::make('Orden de Despacho', 'appointments.orden_despacho')
+    ->label(function ($record) {
+
+        if (!auth()->user()?->hasRole(['administrador', 'super-admin'])) {
+            return e($record->orden_despacho ?? '-');
+        }
+
+        $id = (int) $record->id;
+
+        $original = (string) ($record->orden_despacho ?? '');
+        $current  = (string) ($this->draftOrden[$id] ?? $original);
+
+        $changed  = $current !== $original;
+
+        $motivo   = (string) ($this->draftMotivo[$id] ?? '');
+        $detalle  = (string) ($this->draftMotivoDetalle[$id] ?? '');
+
+        $html = '
+            <div class="d-flex flex-column gap-2" style="min-width:240px">
+
+                <input type="text"
+                    class="form-control"
+                    value="'.e($current).'"
+                    wire:change="setOrdenDraft('.$id.', $event.target.value)"
+                />
+        ';
+
+        if ($changed) {
+            $html .= '
+                <select class="form-control"
+                    wire:model="draftMotivo.'.$id.'"
+                >
+                    <option value="">-- Razón del cambio --</option>
+                    <option value="error">Error</option>
+                    <option value="stock">Stock</option>
+                    <option value="cliente">Cliente</option>
+                    <option value="otro">Otro</option>
+                </select>
+            ';
+
+            if ($motivo === 'otro') {
+                $html .= '
+                    <input
+    id="od_input_'.$id.'"
+    type="text"
+    class="form-control"
+    value="'.e($current).'"
+    wire:change="setOrdenDraft('.$id.', $event.target.value)"
+/>
+                ';
+            }
+
+            $html .= '
+    <div class="d-flex gap-2 w-100">
+        <button type="button"
+            class="btn btn-sm btn-primary flex-fill"
+            wire:click="guardarOrdenDespacho('.$id.')"
+        >
+            Guardar
+        </button>
+
+        <button type="button"
+            class="btn btn-sm btn-light flex-fill"
+            wire:click="cancelarOrdenDespacho('.$id.')"
+        >
+            Cancelar
+        </button>
+    </div>
+';
+        }
+
+        $html .= '</div>';
+
+        return $html;
+    }),
+
+    Column::make('Razón cambio', 'appointments.orden_despacho_motivo')
+    ->label(function ($record) {
+        $m = $record->orden_despacho_motivo ?? '';
+        $d = $record->orden_despacho_motivo_detalle ?? '';
+
+        if (!$m) return '-';
+
+        if ($m === 'otro' && $d) {
+            return e("Otro: $d");
+        }
+
+        return e(ucfirst($m));
+    }),
 
             Column::make('Estado', 'appointments.status')
                 ->class('capitalize text-center')
@@ -237,4 +331,88 @@ class AppointmentIndexComponent extends DataTableComponent
             ->onConfirm('delete', ['id' => $record->id])
             ->show();
     }
+
+   public function cancelarOrdenDespacho(int $id): void
+{
+    // valor original de BD
+    $original = (string) Appointment::whereKey($id)->value('orden_despacho');
+
+    unset($this->draftOrden[$id], $this->draftMotivo[$id], $this->draftMotivoDetalle[$id]);
+
+    // reset visual del input
+    $this->dispatch('resetOrdenDespachoInput', id: $id, value: $original);
+}
+
+public function guardarOrdenDespacho(int $id): void
+{
+    if (!auth()->user()?->hasRole(['administrador', 'super-admin'])) {
+        abort(403);
+    }
+
+    $appointment = Appointment::find($id);
+
+    if (!$appointment) {
+        LivewireAlert::title('No se encontró el turno.')
+            ->error()->toast()->position('top-end')->show();
+        return;
+    }
+
+    $original = (string)($appointment->orden_despacho ?? '');
+    $nuevo    = (string)($this->draftOrden[$id] ?? $original);
+
+    // Si no cambió, no hagas nada
+    if ($nuevo === $original) {
+        $this->cancelarOrdenDespacho($id);
+        return;
+    }
+
+    $motivo  = $this->draftMotivo[$id] ?? '';
+    $detalle = $this->draftMotivoDetalle[$id] ?? null;
+
+    if ($motivo === '') {
+        LivewireAlert::title('Debes seleccionar la razón del cambio.')
+            ->warning()->toast()->position('top-end')->show();
+        return;
+    }
+
+    // Si quieres obligar detalle cuando es "otro":
+    if ($motivo === 'otro' && trim((string)$detalle) === '') {
+        LivewireAlert::title('Debes ingresar el detalle cuando la razón es "Otro".')
+            ->warning()->toast()->position('top-end')->show();
+        return;
+    }
+
+    // Guardar nueva orden
+    $appointment->orden_despacho = $nuevo;
+
+    // Estado (tu regla actual)
+    if ($appointment->status !== 'despachado') {
+        $appointment->status = $nuevo === '' ? 'pendiente' : 'en proceso';
+    }
+
+    // (Opcional recomendado) guardar motivo/detalle en campos o log
+    // $appointment->orden_despacho_motivo = $motivo;
+    // $appointment->orden_despacho_motivo_detalle = $detalle;
+
+    $appointment->orden_despacho_motivo = $motivo;
+    $appointment->orden_despacho_motivo_detalle = $motivo === 'otro' ? $detalle : null;
+
+    $appointment->save();
+
+    // Limpia borradores
+    $this->cancelarOrdenDespacho($id);
+
+    LivewireAlert::title('Orden de despacho actualizada.')
+        ->success()->toast()->position('top-end')->show();
+}
+
+public function setOrdenDraft(int $id, $value): void
+{
+    $this->draftOrden[$id] = (string) $value;
+}
+
+public function setMotivoDetalleDraft(int $id, $value): void
+{
+    $this->draftMotivoDetalle[$id] = (string) $value;
+}
 }

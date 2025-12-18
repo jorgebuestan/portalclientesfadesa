@@ -173,4 +173,20 @@ public function changeDate(GetAllSlotAvailableService $service)
                 ->show();
         }
     }
+
+    public function updatedAppointmentFormDate($value): void
+{
+    // si no hay localidad seleccionada, no hay nada que calcular
+    if (empty($this->appointmentForm->location_id)) {
+        $this->slots = [];
+        return;
+    }
+
+    $service = app(\Src\Appointment\Application\Services\Appointment\V2\GetAllSlotAvailableService::class);
+
+    $this->slots = toArray(
+        $service->execute($this->appointmentForm->location_id, $this->appointmentForm->date),
+        true
+    );
+}
 }
