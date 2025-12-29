@@ -24,7 +24,7 @@
         @endforeach
     @endif
     <div class="justify-end my-2 md:flex md:space-x-2">
-        @foreach ($this->header->get('actions') as $item)
+        @foreach (($this->header?->get('actions') ?? []) as $item)
             @if ($item->getShow())
                 <a @if ($item->getDispatch()) wire:click.prevent='{{ $item->getDispatch() }}'
                         @else href="{{ $item->getUrl($item) }}" @endif
