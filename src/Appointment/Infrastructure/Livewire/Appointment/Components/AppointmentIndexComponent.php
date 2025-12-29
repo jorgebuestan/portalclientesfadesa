@@ -18,12 +18,30 @@ class AppointmentIndexComponent extends DataTableComponent
     public string $title = '- Turnos agendados por Clientes';
     public string $titleList = 'Turnos agendados por Clientes';
 
+    // Modal de detalle
+    public bool $showDetailModal = false;
+    public ?Appointment $appointmentDetail = null;
+    public ?string $appointmentClientName = null;
+
     public array $draftOrden = [];          // [appointment_id => '702000124']
     public array $draftMotivo = [];         // [appointment_id => 'error|stock|cliente|otro']
     public array $draftMotivoDetalle = [];  // [appointment_id => 'texto si es otro']
 
     // 🔑 Solución al error de ambigüedad: prefijar ID principal
     public string $primaryKey = 'appointments.id';
+
+    public function header(): array
+    {
+        return [
+            'modals' => [
+                'appointments.livewire.modals.appointment-detail',
+            ],
+            'breadcrumbs' => [
+                ['title' => 'Agendamientos', 'icon' => 'fa-calendar', 'active' => false],
+                ['title' => 'Turnos agendados por Clientes', 'icon' => 'fa-list', 'active' => true],
+            ],
+        ];
+    }
 
     public function builder(Builder $query): Builder
     {
@@ -87,8 +105,8 @@ class AppointmentIndexComponent extends DataTableComponent
 
         $changed  = $current !== $original;
 
-        $motivo   = (string) ($this->draftMotivo[$id] ?? '');
-        $detalle  = (string) ($this->draftMotivoDetalle[$id] ?? '');
+        // ✅ Regla: solo pedir motivo si YA existía una orden en BD
+        $tieneOrdenPrev = trim($original) !== '';
 
         $html = '
             <div class="d-flex flex-column gap-2" style="min-width:240px">
@@ -101,33 +119,37 @@ class AppointmentIndexComponent extends DataTableComponent
         ';
 
         if ($changed) {
+
+            // ✅ Solo mostrar el motivo si NO es la primera vez
+            if ($tieneOrdenPrev) {
+                $html .= '
+                    <select class="form-control" wire:model="draftMotivo.'.$id.'">
+                        <option value="">-- Razón del cambio --</option>
+                        <option value="error">Error</option>
+                        <option value="stock">Stock</option>
+                        <option value="cliente">Cliente</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                ';
+            }
+
             $html .= '
-    <select class="form-control"
-        wire:model="draftMotivo.'.$id.'"
-    >
-        <option value="">-- Razón del cambio --</option>
-        <option value="error">Error</option>
-        <option value="stock">Stock</option>
-        <option value="cliente">Cliente</option>
-        <option value="otro">Otro</option>
-    </select>
+                <div class="d-flex gap-2 w-100">
+                    <button type="button"
+                        class="btn btn-sm btn-primary flex-fill"
+                        wire:click="guardarOrdenDespacho('.$id.')"
+                    >
+                        Guardar
+                    </button>
 
-    <div class="d-flex gap-2 w-100">
-        <button type="button"
-            class="btn btn-sm btn-primary flex-fill"
-            wire:click="guardarOrdenDespacho('.$id.')"
-        >
-            Guardar
-        </button>
-
-        <button type="button"
-            class="btn btn-sm btn-light flex-fill"
-            wire:click="cancelarOrdenDespacho('.$id.')"
-        >
-            Cancelar
-        </button>
-    </div>
-';
+                    <button type="button"
+                        class="btn btn-sm btn-light flex-fill"
+                        wire:click="cancelarOrdenDespacho('.$id.')"
+                    >
+                        Cancelar
+                    </button>
+                </div>
+            ';
         }
 
         $html .= '</div>';
@@ -248,7 +270,33 @@ class AppointmentIndexComponent extends DataTableComponent
                             !is_null($record->transportist_name)
                         )
                         ->event('unmarkDone', fn(Appointment $record): string => $record->id),
+
+                    Action::make('Ver')
+                        ->tooltip('Ver detalle del agendamiento')
+                        ->icon('fas fa-eye')
+                        ->color('info')
+                        ->event('showDetails', fn(Appointment $record): string => $record->id),
                 ];
+    }
+
+    public function showDetails(string $id): void
+    {
+        $this->appointmentDetail = Appointment::with(['platform'])->findOrFail((int)$id);
+
+        // Nombre de cliente (sin relación user() en Appointment)
+        $this->appointmentClientName = null;
+        if (isset($this->appointmentDetail->user_id)) {
+            $this->appointmentClientName = \DB::table('users')
+                ->where('id', $this->appointmentDetail->user_id)
+                ->value('name');
+        }
+
+        $this->showDetailModal = true;
+    }
+
+    public function closeDetailModal(): void
+    {
+        $this->reset(['showDetailModal', 'appointmentDetail', 'appointmentClientName']);
     }
 
     public function markDone(Appointment $record)
@@ -346,39 +394,41 @@ public function guardarOrdenDespacho(int $id): void
     $original = (string)($appointment->orden_despacho ?? '');
     $nuevo    = (string)($this->draftOrden[$id] ?? $original);
 
-    // Si no cambió, no hagas nada
     if ($nuevo === $original) {
         $this->cancelarOrdenDespacho($id);
         return;
     }
 
+    // ✅ Solo pedir motivo si ya existía orden antes
+    $tieneOrdenPrev = trim($original) !== '';
+
     $motivo  = $this->draftMotivo[$id] ?? '';
     $detalle = $this->draftMotivoDetalle[$id] ?? null;
 
-    if ($motivo === '') {
-        LivewireAlert::title('Debes seleccionar la razón del cambio.')
-            ->warning()->toast()->position('top-end')->show();
-        return;
+    if ($tieneOrdenPrev) {
+        if ($motivo === '') {
+            LivewireAlert::title('Debes seleccionar la razón del cambio.')
+                ->warning()->toast()->position('top-end')->show();
+            return;
+        }
+    } else {
+        // Primera vez: NO guardes motivo
+        $motivo  = null;
+        $detalle = null;
     }
- 
-    // Guardar nueva orden
+
     $appointment->orden_despacho = $nuevo;
 
-    // Estado (tu regla actual)
     if ($appointment->status !== 'despachado') {
         $appointment->status = $nuevo === '' ? 'pendiente' : 'en proceso';
     }
 
-    // (Opcional recomendado) guardar motivo/detalle en campos o log
-    // $appointment->orden_despacho_motivo = $motivo;
-    // $appointment->orden_despacho_motivo_detalle = $detalle;
-
-    $appointment->orden_despacho_motivo = $motivo;
-    $appointment->orden_despacho_motivo_detalle = $motivo === 'otro' ? $detalle : null;
+    // ✅ Guardar motivo solo si aplica
+    $appointment->orden_despacho_motivo = $tieneOrdenPrev ? $motivo : null;
+    $appointment->orden_despacho_motivo_detalle = ($tieneOrdenPrev && $motivo === 'otro') ? $detalle : null;
 
     $appointment->save();
 
-    // Limpia borradores
     $this->cancelarOrdenDespacho($id);
 
     LivewireAlert::title('Orden de despacho actualizada.')

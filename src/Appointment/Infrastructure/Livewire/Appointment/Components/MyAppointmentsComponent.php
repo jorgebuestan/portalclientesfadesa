@@ -17,6 +17,12 @@ class MyAppointmentsComponent extends DataTableComponent
     protected $model = Appointment::class;
     public string $title = '- Mis turnos';
     public string $titleList = 'Mis turnos agendados';
+
+    // Modal de detalle
+    public bool $showDetailModal = false;
+    public ?Appointment $appointmentDetail = null;
+    public ?string $appointmentClientName = null;
+    
     public function header(): array
     {
         return [
@@ -31,7 +37,10 @@ class MyAppointmentsComponent extends DataTableComponent
                 array('title' => 'Agendamientos', 'icon' => 'fa-calendar', 'active' => false),
                 array('title' => 'Mis turnos', 'icon' => 'fa-list', 'active' => true),
             ],
-            'modals' => [],
+            //'modals' => [],
+            'modals' => [
+                'appointments.livewire.modals.appointment-detail',
+            ],
         ];
     }
     public function columns(): array
@@ -41,7 +50,8 @@ class MyAppointmentsComponent extends DataTableComponent
             Column::make('Anden', 'p.name'),
             Column::make('Fecha', 'date'),
             Column::make('Inicio', 'start_time'),
-            Column::make('Fin', 'end_time'),
+            //Column::make('Fin', 'end_time'),
+            Column::make('Hora de salida de camión', 'salida_camion'),
             Column::make('N° productos', 'products')
                 ->searcheable(false)
                 ->class('text-center')
@@ -82,7 +92,26 @@ class MyAppointmentsComponent extends DataTableComponent
                 ->color("danger")
                 ->show(fn($record): bool => can('appointment.delete') && $record->status == 'pendiente')
                 ->event('questionDelete', fn(Appointment $record): string => $record->id),
+
+            Action::make('Ver')
+                ->tooltip('Ver detalle del agendamiento')
+                ->icon('fas fa-eye')
+                ->color('info')
+                ->event('showDetails', fn(Appointment $record): string => $record->id),
         ];
+    }
+
+    public function showDetails(string $id): void
+    {
+        // Carga solo relaciones existentes (user NO existe en este modelo)
+        $this->appointmentDetail = Appointment::with(['platform'])->findOrFail((int)$id);
+        $this->appointmentClientName = auth('web')->user()?->name;
+        $this->showDetailModal = true;
+    }
+
+    public function closeDetailModal(): void
+    {
+        $this->reset(['showDetailModal', 'appointmentDetail', 'appointmentClientName']);
     }
 
     public function questionDelete(Appointment $record)

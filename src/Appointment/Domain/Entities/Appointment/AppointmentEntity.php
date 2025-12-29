@@ -19,6 +19,7 @@ class AppointmentEntity extends Data
         protected ?string $date = null,
         protected ?string $startTime = null,
         protected ?string $endTime = null,
+        public ?string $salidaCamion = null,
         protected ?int $userId = null,
 
         protected string $purchaseOrder = '',
@@ -85,6 +86,14 @@ class AppointmentEntity extends Data
     public function getEndTime()
     {
         return $this->endTime;
+    }
+
+    /**
+     * Get the value of endTime
+     */
+    public function getSalidaCamion()
+    {
+        return $this->salidaCamion;
     }
 
     /**

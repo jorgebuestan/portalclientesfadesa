@@ -18,6 +18,7 @@ class AppointmentMapper extends ModelMapperAbstract
             $appointment['date'],
             $appointment['start_time'],
             $appointment['end_time'],
+            $appointment['salida_camion'],
             $appointment['user_id'],
             $appointment['purchase_order'],
             $appointment['sku_customer'],

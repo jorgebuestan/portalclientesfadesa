@@ -16,6 +16,7 @@ class AppointmentDto extends Data
         public ?string $date = null,
         public ?string $startTime = null,
         public ?string $endTime = null,
+        public ?string $salidaCamion = null,
         public ?int $userId = null,
 
         public string $purchaseOrder = '',

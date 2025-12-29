@@ -69,6 +69,7 @@ class AppointmentForm extends Form
         $this->date = $entity->getFullDate();
         $this->start_time = $entity->getStartTime();
         $this->end_time = $entity->getEndTime();
+        $this->salida_camion = $entity->getSalidaCamion();
         $this->purchase_order = $entity->getPurchaseOrder();
         $this->sku_customer = $entity->getSkuCustomer();
         $this->market = $entity->getMarket();
