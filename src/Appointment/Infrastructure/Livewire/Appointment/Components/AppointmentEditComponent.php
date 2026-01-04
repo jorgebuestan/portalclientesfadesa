@@ -29,10 +29,10 @@ class AppointmentEditComponent extends AppointmentCreateComponent
         $getAppointment = app(AppointmentGetService::class);
         $data =  $getAppointment->execute($appointment, ['platform'], isModel: false);
 
-        if ($data->getStatus() !== 'pendiente') {
+        /*if ($data->getStatus() !== 'pendiente') {
             return redirect()->route('appointment.me')
                 ->with('error', 'El turno ya fue ya no se puede modificar');
-        }
+        }*/
 
         // ✅ Verifica el rol
         $user = Auth::user();
