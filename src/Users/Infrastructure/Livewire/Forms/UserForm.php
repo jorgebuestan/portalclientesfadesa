@@ -21,6 +21,10 @@ class UserForm extends Form
     #[Validate('required', message: 'Los apellidos son requerido', onUpdate: false)]
     #[Validate('regex:/^[\p{L}\s]+$/u', message: 'Los apellidos solo pueden contener letras', onUpdate: false)]
     #[Validate('max:150', message: 'El campo de apellidos debe tener.maxcdn 150 caracteres', onUpdate: false)]
+
+    #[Validate('required', message: 'La empresa es requerida', onUpdate: false)]
+
+    public ?string $empresa = null;
     public ?string $lastname = '';
 
     public ?string $username = '';
@@ -76,6 +80,7 @@ class UserForm extends Form
         $this->id = $user->id;
         $this->name = $user->name;
         $this->lastname = $user->lastname;
+        $this->empresa = $user->empresa; 
         $this->username = $user->username;
         $this->email = $user->email;
         $this->phone = $user->phone;

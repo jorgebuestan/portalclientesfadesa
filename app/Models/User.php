@@ -33,6 +33,7 @@ class User extends Authenticatable implements TwoFactorAuthenticatableContract
         'name',
         'lastname',
         'username',
+        'empresa',
         'email',
         'phone',
         'password',

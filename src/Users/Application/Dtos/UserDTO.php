@@ -12,6 +12,7 @@ class UserDTO extends Data
     public function __construct(
         public ?string $name = null,
         public ?string $lastname = null,
+        public ?string $empresa = null,
         public ?string $username = null,
         public ?string $password = null,
         public ?string $email = null,
@@ -25,6 +26,7 @@ class UserDTO extends Data
         return [
             'name' => $this->name,
             'lastname' => $this->lastname,
+            'empresa' => $this->empresa,
             'username' => $this->username,
             'password' => $this->password,
             'email' => $this->email,

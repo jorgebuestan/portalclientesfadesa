@@ -46,7 +46,7 @@ class MyAppointmentsComponent extends DataTableComponent
     public function columns(): array
     {
         return [
-            Column::make('ID', 'appointments.id'),
+            //Column::make('ID', 'appointments.id'),
             Column::make('Anden', 'p.name'),
             Column::make('Fecha', 'date'),
             Column::make('Inicio', 'start_time'),

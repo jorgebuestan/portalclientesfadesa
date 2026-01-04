@@ -17,6 +17,7 @@ class UserMapper extends ModelMapperAbstract
                 'name' => $user['name'] ?? null,
                 'lastname' => $user['lastname'] ?? null,
                 'username' => $user['username'] ?? null,
+                'empresa' => $user['empresa'] ?? null,
                 'email' => $user['email'] ?? null,
                 'status' => $user['status'] ?? null,
                 'phone' => $user['phone'] ?? null,

@@ -61,12 +61,12 @@ class AppointmentIndexComponent extends DataTableComponent
     {
         Log::debug('Columnas activas:', ['user' => auth()->user()?->getRoleNames(), 'orden_despacho' => true]);
         return [
-            Column::make('ID', 'appointments.id'),
+            //Column::make('ID', 'appointments.id'),
 
             // No aplicar búsqueda ni orden porque son alias de un JOIN
             Column::make('Cliente', 'u.name')->label(fn($record) => $record->user_name),
             Column::make('Andén', 'p.name')->label(fn($record) => $record->platform_name),
-            Column::make('Código', 'appointments.codigo'),
+            //Column::make('Código', 'appointments.codigo'),
 
             Column::make('Check-In', 't.nombre') // <- columna real
                 ->label(fn($record) => $record->transportist_name ? 'Sí' : 'No'),
@@ -233,10 +233,10 @@ class AppointmentIndexComponent extends DataTableComponent
                         ->tooltip("Editar Turno")
                         ->icon("fas fa-edit")
                         ->color("warning")
-                        ->show(fn($record): bool =>
+                        /*->show(fn($record): bool =>
                             auth()->user()?->hasRole(['super-admin', 'administrador']) &&
                             $record->status === 'pendiente'
-                        )
+                        )*/
                         ->url(fn(Appointment $record): string => route('appointment.edit', $record->id)),
 
                     Action::make('Eliminar Turno')

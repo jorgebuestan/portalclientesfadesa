@@ -19,6 +19,8 @@
                     error="userForm.name" />
                 <x-input label="Apellidos" required wire:model='userForm.lastname' placeholder="Apellidos"
                     error="userForm.lastname" />
+                <x-input label="Empresa" required wire:model='userForm.empresa' placeholder="Empresa"
+                    error="userForm.empresa" />
                 <x-input label="Correo" required wire:model="userForm.email" placeholder="Correo electrónico"
                     error="userForm.email" />
                 <x-input label="Usuario" required wire:model="userForm.username" placeholder="Usuario"

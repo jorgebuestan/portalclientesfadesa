@@ -19,6 +19,7 @@ class UserEntity extends Data
         public ?string $name = null,
         public ?string $lastname = null,
         public ?string $username = null,
+        public ?string $empresa = null,
         public ?string $email = null,
         public ?string $phone = null,
         public ?string $status = null,
@@ -91,5 +92,13 @@ class UserEntity extends Data
     public function getPhone()
     {
         return $this->phone;
+    }
+
+     /**
+     * Get the value of empresa
+     */
+    public function getEmpresa()
+    {
+        return $this->empresa;
     }
 }

@@ -59,6 +59,7 @@ class UsersComponent extends DataTableComponent
         return [
             Column::make('Nombres', 'name'),
             Column::make('Apellidos', 'lastname'),
+            Column::make('Empresa', 'empresa'),
             Column::make('Correo electrónico', 'email'),
             Column::make('Teléfono', 'phone'),
             Column::make('Rol', 'roles')
