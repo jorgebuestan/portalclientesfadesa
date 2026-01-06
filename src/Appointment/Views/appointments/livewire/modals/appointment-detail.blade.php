@@ -12,7 +12,13 @@
                         Andén: {{ $appointmentDetail->platform?->name ?? '-' }} · Fecha: {{ $appointmentDetail->date ?? '-' }}
                     </div>
                     <div class="text-xs text-gray-500 dark:text-gray-400">
-                        Cliente: {{ $appointmentClientName ?? auth('web')->user()?->name ?? '-' }}
+                        Cliente: {{ $appointmentClientName ?? '-' }} {{ $appointmentClientLastname ?? '-' }} 
+                    </div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                        Empresa: {{ $appointmentClientEmpresa ?? '-' }}
+                    </div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                        Usuario: {{ $appointmentClientUsername ?? '-' }}
                     </div>
                 </div>
 
@@ -58,6 +64,10 @@
                 <div class="p-4 rounded border border-gray-200 dark:border-gray-800">
                     <div class="font-semibold mb-2">Datos de transporte</div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <div class="text-xs text-gray-500">Código Transporte</div>
+                            <div class="font-medium break-words">{{ $appointmentDetail->codigo ?? '-' }}</div>
+                        </div>
                         <div>
                             <div class="text-xs text-gray-500">Empresa transporte</div>
                             <div class="font-medium break-words">{{ $appointmentDetail->transport_company ?? '-' }}</div>

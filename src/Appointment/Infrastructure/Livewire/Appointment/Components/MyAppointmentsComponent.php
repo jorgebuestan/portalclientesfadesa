@@ -22,6 +22,9 @@ class MyAppointmentsComponent extends DataTableComponent
     public bool $showDetailModal = false;
     public ?Appointment $appointmentDetail = null;
     public ?string $appointmentClientName = null;
+    public ?string $appointmentClientLastname = null;
+    public ?string $appointmentClientEmpresa = null;
+    public ?string $appointmentClientUsername = null;
     
     public function header(): array
     {
@@ -103,15 +106,19 @@ class MyAppointmentsComponent extends DataTableComponent
 
     public function showDetails(string $id): void
     {
-        // Carga solo relaciones existentes (user NO existe en este modelo)
-        $this->appointmentDetail = Appointment::with(['platform'])->findOrFail((int)$id);
-        $this->appointmentClientName = auth('web')->user()?->name;
+        $this->appointmentDetail = Appointment::with(['platform', 'user'])->findOrFail((int)$id);
+
+        $this->appointmentClientName    = $this->appointmentDetail->user?->name;
+        $this->appointmentClientLastname    = $this->appointmentDetail->user?->name;
+        $this->appointmentClientEmpresa = $this->appointmentDetail->user?->empresa;
+        $this->appointmentClientUsername = $this->appointmentDetail->user?->username;
+
         $this->showDetailModal = true;
     }
 
     public function closeDetailModal(): void
     {
-        $this->reset(['showDetailModal', 'appointmentDetail', 'appointmentClientName']);
+        $this->reset(['showDetailModal', 'appointmentDetail', 'appointmentClientName', 'appointmentClientLastname', 'appointmentClientEmpresa', 'appointmentClientUsername']);
     }
 
     public function questionDelete(Appointment $record)

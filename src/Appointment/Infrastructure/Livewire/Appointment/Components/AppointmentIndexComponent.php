@@ -22,6 +22,9 @@ class AppointmentIndexComponent extends DataTableComponent
     public bool $showDetailModal = false;
     public ?Appointment $appointmentDetail = null;
     public ?string $appointmentClientName = null;
+    public ?string $appointmentClientLastname = null;
+    public ?string $appointmentClientEmpresa = null;
+    public ?string $appointmentClientUsername = null;
 
     public array $draftOrden = [];          // [appointment_id => '702000124']
     public array $draftMotivo = [];         // [appointment_id => 'error|stock|cliente|otro']
@@ -53,6 +56,7 @@ class AppointmentIndexComponent extends DataTableComponent
                 'appointments.*', 
                 'p.name as platform_name',
                 'u.name as user_name',
+                'u.empresa as user_empresa',
                 't.nombre as transportist_name',
             ]);
     }
@@ -64,7 +68,8 @@ class AppointmentIndexComponent extends DataTableComponent
             //Column::make('ID', 'appointments.id'),
 
             // No aplicar búsqueda ni orden porque son alias de un JOIN
-            Column::make('Cliente', 'u.name')->label(fn($record) => $record->user_name),
+            Column::make('Empresa', 'u.empresa')
+                ->label(fn($record) => (string)($record->user_empresa ?? '-')),
             Column::make('Andén', 'p.name')->label(fn($record) => $record->platform_name),
             //Column::make('Código', 'appointments.codigo'),
 
@@ -233,10 +238,10 @@ class AppointmentIndexComponent extends DataTableComponent
                         ->tooltip("Editar Turno")
                         ->icon("fas fa-edit")
                         ->color("warning")
-                        /*->show(fn($record): bool =>
+                        ->show(fn($record): bool =>
                             auth()->user()?->hasRole(['super-admin', 'administrador']) &&
-                            $record->status === 'pendiente'
-                        )*/
+                            $record->status != 'despachado'
+                        )
                         ->url(fn(Appointment $record): string => route('appointment.edit', $record->id)),
 
                     Action::make('Eliminar Turno')
@@ -291,12 +296,30 @@ class AppointmentIndexComponent extends DataTableComponent
                 ->value('name');
         }
 
+        if (isset($this->appointmentDetail->user_id)) {
+            $this->appointmentClientLastname = \DB::table('users')
+                ->where('id', $this->appointmentDetail->user_id)
+                ->value('lastname');
+        }
+
+        if (isset($this->appointmentDetail->user_id)) {
+            $this->appointmentClientEmpresa = \DB::table('users')
+                ->where('id', $this->appointmentDetail->user_id)
+                ->value('empresa');
+        }
+
+        if (isset($this->appointmentDetail->user_id)) {
+            $this->appointmentClientUsername = \DB::table('users')
+                ->where('id', $this->appointmentDetail->user_id)
+                ->value('username');
+        }
+
         $this->showDetailModal = true;
     }
 
     public function closeDetailModal(): void
     {
-        $this->reset(['showDetailModal', 'appointmentDetail', 'appointmentClientName']);
+        $this->reset(['showDetailModal', 'appointmentDetail', 'appointmentClientName', 'appointmentClientLastname', 'appointmentClientEmpresa', 'appointmentClientUsername']);
     }
 
     public function markDone(Appointment $record)
