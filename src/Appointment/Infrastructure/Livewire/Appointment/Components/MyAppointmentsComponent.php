@@ -158,6 +158,9 @@ class MyAppointmentsComponent extends DataTableComponent
     {
         return $query
             ->join('platforms as p', 'p.id', '=', 'appointments.platform_id')
-            ->where('user_id', auth('web')->user()->id);
+            ->where('appointments.user_id', auth('web')->user()->id)
+            ->orderByDesc('appointments.date')        // 📅 más reciente primero
+            ->orderByDesc('appointments.start_time') // ⏰ desempate por hora
+            ->orderByDesc('appointments.id');         // 🧩 desempate final
     }
 }

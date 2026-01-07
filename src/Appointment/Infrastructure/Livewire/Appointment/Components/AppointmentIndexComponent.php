@@ -53,12 +53,15 @@ class AppointmentIndexComponent extends DataTableComponent
             ->join('users as u', 'u.id', '=', 'appointments.user_id')
             ->leftJoin('transportists as t', 't.codigo', '=', 'appointments.codigo')
             ->select([
-                'appointments.*', 
+                'appointments.*',
                 'p.name as platform_name',
                 'u.name as user_name',
                 'u.empresa as user_empresa',
                 't.nombre as transportist_name',
-            ]);
+            ])
+            ->orderByDesc('appointments.date')        // ✅ fecha más reciente primero
+            ->orderByDesc('appointments.start_time')  // ✅ si hay varios en el mismo día
+            ->orderByDesc('appointments.id');         // ✅ desempate final
     }
 
     public function columns(): array
