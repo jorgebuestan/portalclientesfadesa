@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Src\Appointment\Infrastructure\Eloquent\Models\Platform\Platform;
 use Src\Appointment\Infrastructure\Database\Factories\AppointmentFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\User;
 
 class Appointment extends Model
 {
@@ -42,6 +44,11 @@ class Appointment extends Model
     public function platform()
     {
         return $this->belongsTo(Platform::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id'); // FK: appointments.user_id -> users.id
     }
 
 
