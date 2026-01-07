@@ -18,6 +18,11 @@ class AppointmentIndexComponent extends DataTableComponent
     public string $title = '- Turnos agendados por Clientes';
     public string $titleList = 'Turnos agendados por Clientes';
 
+    public ?string $fechaDesde = null;
+    public ?string $fechaHasta = null;
+
+    public ?string $filterView = 'appointments.livewire.filters.appointment-date-filter';
+
     // Modal de detalle
     public bool $showDetailModal = false;
     public ?Appointment $appointmentDetail = null;
@@ -47,22 +52,31 @@ class AppointmentIndexComponent extends DataTableComponent
     }
 
     public function builder(Builder $query): Builder
-    {
-        return $query
-            ->join('platforms as p', 'p.id', '=', 'appointments.platform_id')
-            ->join('users as u', 'u.id', '=', 'appointments.user_id')
-            ->leftJoin('transportists as t', 't.codigo', '=', 'appointments.codigo')
-            ->select([
-                'appointments.*',
-                'p.name as platform_name',
-                'u.name as user_name',
-                'u.empresa as user_empresa',
-                't.nombre as transportist_name',
-            ])
-            ->orderByDesc('appointments.date')        // ✅ fecha más reciente primero
-            ->orderByDesc('appointments.start_time')  // ✅ si hay varios en el mismo día
-            ->orderByDesc('appointments.id');         // ✅ desempate final
-    }
+{
+    return $query
+        ->join('platforms as p', 'p.id', '=', 'appointments.platform_id')
+        ->join('users as u', 'u.id', '=', 'appointments.user_id')
+        ->leftJoin('transportists as t', 't.codigo', '=', 'appointments.codigo')
+        ->select([
+            'appointments.*',
+            'p.name as platform_name',
+            'u.name as user_name',
+            'u.empresa as user_empresa',
+            't.nombre as transportist_name',
+        ])
+
+        // ✅ FILTRO POR FECHAS (sirve si date es DATE o DATETIME)
+        ->when($this->fechaDesde, function ($q) {
+            $q->where('appointments.date', '>=', $this->fechaDesde . ' 00:00:00');
+        })
+        ->when($this->fechaHasta, function ($q) {
+            $q->where('appointments.date', '<=', $this->fechaHasta . ' 23:59:59');
+        })
+
+        ->orderByDesc('appointments.date')        // ✅ fecha más reciente primero
+        ->orderByDesc('appointments.start_time')  // ✅ si hay varios en el mismo día
+        ->orderByDesc('appointments.id');         // ✅ desempate final
+}
 
     public function columns(): array
     {
@@ -392,82 +406,138 @@ class AppointmentIndexComponent extends DataTableComponent
             ->show();
     }
 
-   public function cancelarOrdenDespacho(int $id): void
-{
-    // valor original de BD
-    $original = (string) Appointment::whereKey($id)->value('orden_despacho');
+    public function cancelarOrdenDespacho(int $id): void
+    {
+        // valor original de BD
+        $original = (string) Appointment::whereKey($id)->value('orden_despacho');
 
-    unset($this->draftOrden[$id], $this->draftMotivo[$id], $this->draftMotivoDetalle[$id]);
+        unset($this->draftOrden[$id], $this->draftMotivo[$id], $this->draftMotivoDetalle[$id]);
 
-    // reset visual del input
-    $this->dispatch('resetOrdenDespachoInput', id: $id, value: $original);
-}
-
-public function guardarOrdenDespacho(int $id): void
-{
-    if (!auth()->user()?->hasRole(['administrador', 'super-admin'])) {
-        abort(403);
+        // reset visual del input
+        $this->dispatch('resetOrdenDespachoInput', id: $id, value: $original);
     }
 
-    $appointment = Appointment::find($id);
+    public function guardarOrdenDespacho(int $id): void
+    {
+        if (!auth()->user()?->hasRole(['administrador', 'super-admin'])) {
+            abort(403);
+        }
 
-    if (!$appointment) {
-        LivewireAlert::title('No se encontró el turno.')
-            ->error()->toast()->position('top-end')->show();
-        return;
-    }
+        $appointment = Appointment::find($id);
 
-    $original = (string)($appointment->orden_despacho ?? '');
-    $nuevo    = (string)($this->draftOrden[$id] ?? $original);
-
-    if ($nuevo === $original) {
-        $this->cancelarOrdenDespacho($id);
-        return;
-    }
-
-    // ✅ Solo pedir motivo si ya existía orden antes
-    $tieneOrdenPrev = trim($original) !== '';
-
-    $motivo  = $this->draftMotivo[$id] ?? '';
-    $detalle = $this->draftMotivoDetalle[$id] ?? null;
-
-    if ($tieneOrdenPrev) {
-        if ($motivo === '') {
-            LivewireAlert::title('Debes seleccionar la razón del cambio.')
-                ->warning()->toast()->position('top-end')->show();
+        if (!$appointment) {
+            LivewireAlert::title('No se encontró el turno.')
+                ->error()->toast()->position('top-end')->show();
             return;
         }
-    } else {
-        // Primera vez: NO guardes motivo
-        $motivo  = null;
-        $detalle = null;
+
+        $original = (string)($appointment->orden_despacho ?? '');
+        $nuevo    = (string)($this->draftOrden[$id] ?? $original);
+
+        if ($nuevo === $original) {
+            $this->cancelarOrdenDespacho($id);
+            return;
+        }
+
+        // ✅ Solo pedir motivo si ya existía orden antes
+        $tieneOrdenPrev = trim($original) !== '';
+
+        $motivo  = $this->draftMotivo[$id] ?? '';
+        $detalle = $this->draftMotivoDetalle[$id] ?? null;
+
+        if ($tieneOrdenPrev) {
+            if ($motivo === '') {
+                LivewireAlert::title('Debes seleccionar la razón del cambio.')
+                    ->warning()->toast()->position('top-end')->show();
+                return;
+            }
+        } else {
+            // Primera vez: NO guardes motivo
+            $motivo  = null;
+            $detalle = null;
+        }
+
+        $appointment->orden_despacho = $nuevo;
+
+        if ($appointment->status !== 'despachado') {
+            $appointment->status = $nuevo === '' ? 'pendiente' : 'en proceso';
+        }
+
+        // ✅ Guardar motivo solo si aplica
+        $appointment->orden_despacho_motivo = $tieneOrdenPrev ? $motivo : null;
+        $appointment->orden_despacho_motivo_detalle = ($tieneOrdenPrev && $motivo === 'otro') ? $detalle : null;
+
+        $appointment->save();
+
+        $this->cancelarOrdenDespacho($id);
+
+        LivewireAlert::title('Orden de despacho actualizada.')
+            ->success()->toast()->position('top-end')->show();
     }
 
-    $appointment->orden_despacho = $nuevo;
-
-    if ($appointment->status !== 'despachado') {
-        $appointment->status = $nuevo === '' ? 'pendiente' : 'en proceso';
+    public function setOrdenDraft(int $id, $value): void
+    {
+        $this->draftOrden[$id] = (string) $value;
     }
 
-    // ✅ Guardar motivo solo si aplica
-    $appointment->orden_despacho_motivo = $tieneOrdenPrev ? $motivo : null;
-    $appointment->orden_despacho_motivo_detalle = ($tieneOrdenPrev && $motivo === 'otro') ? $detalle : null;
+    public function setMotivoDetalleDraft(int $id, $value): void
+    {
+        $this->draftMotivoDetalle[$id] = (string) $value;
+    }
 
-    $appointment->save();
+    public function updatedFechaDesde(): void
+    {
+        $this->resetPage();
+    }
 
-    $this->cancelarOrdenDespacho($id);
+    public function updatedFechaHasta(): void
+    {
+        $this->resetPage();
+    }
 
-    LivewireAlert::title('Orden de despacho actualizada.')
-        ->success()->toast()->position('top-end')->show();
+    public function limpiarRango(): void
+{
+    $this->fechaDesde = null;
+    $this->fechaHasta = null;
+    $this->resetPage(); // si tu DataTable pagina
 }
 
-public function setOrdenDraft(int $id, $value): void
+public function setRango(string $tipo): void
 {
-    $this->draftOrden[$id] = (string) $value;
-}
+    $hoy = now()->toDateString(); // YYYY-MM-DD
 
-public function setMotivoDetalleDraft(int $id, $value): void
-{
-    $this->draftMotivoDetalle[$id] = (string) $value;
+    switch ($tipo) {
+        case 'hoy':
+            $this->fechaDesde = $hoy;
+            $this->fechaHasta = $hoy;
+            break;
+
+        case 'semana':
+            $this->fechaDesde = now()->subDays(6)->toDateString();
+            $this->fechaHasta = $hoy;
+            break;
+
+        case '4semanas':
+            $this->fechaDesde = now()->subDays(27)->toDateString();
+            $this->fechaHasta = $hoy;
+            break;
+
+        case 'mes':
+            $this->fechaDesde = now()->startOfMonth()->toDateString();
+            $this->fechaHasta = now()->endOfMonth()->toDateString();
+            break;
+
+        case 'mes_anterior':
+            $this->fechaDesde = now()->subMonthNoOverflow()->startOfMonth()->toDateString();
+            $this->fechaHasta = now()->subMonthNoOverflow()->endOfMonth()->toDateString();
+            break;
+
+        case 'anio':
+            $this->fechaDesde = now()->subYear()->toDateString();
+            $this->fechaHasta = $hoy;
+            break;
+    }
+
+    $this->resetPage();
 }
 }
