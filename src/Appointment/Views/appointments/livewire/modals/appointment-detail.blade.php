@@ -33,7 +33,7 @@
                         <div class="font-medium">{{ $appointmentDetail->start_time ?? '-' }}</div>
                     </div>
                     <div class="p-3 rounded border border-gray-200 dark:border-gray-800">
-                        <div class="text-xs text-gray-500">Hora de registro del camión</div>
+                        <div class="text-xs text-gray-500">Fecha de registro del camión</div>
                         <div class="font-medium">{{ $appointmentDetail->transportist?->created_at ?? '-' }}</div>
                     </div> 
                 </div>
