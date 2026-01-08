@@ -29,36 +29,13 @@
             <div class="p-4 space-y-3 max-h-[60vh] overflow-auto">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div class="p-3 rounded border border-gray-200 dark:border-gray-800">
-                        <div class="text-xs text-gray-500">Hora inicio</div>
+                        <div class="text-xs text-gray-500">Hora de Agendamiento</div>
                         <div class="font-medium">{{ $appointmentDetail->start_time ?? '-' }}</div>
                     </div>
                     <div class="p-3 rounded border border-gray-200 dark:border-gray-800">
-                        <div class="text-xs text-gray-500">Hora de salida de camión</div>
-                        <div class="font-medium">{{ $appointmentDetail->end_time ?? '-' }}</div>
-                    </div>
-
-                    <div class="p-3 rounded border border-gray-200 dark:border-gray-800">
-                        <div class="text-xs text-gray-500">Orden de compra</div>
-                        <div class="font-medium break-words">{{ $appointmentDetail->purchase_order ?? '-' }}</div>
-                    </div>
-                    <div class="p-3 rounded border border-gray-200 dark:border-gray-800">
-                        <div class="text-xs text-gray-500">SKU cliente</div>
-                        <div class="font-medium break-words">{{ $appointmentDetail->sku_customer ?? '-' }}</div>
-                    </div>
-
-                    <div class="p-3 rounded border border-gray-200 dark:border-gray-800">
-                        <div class="text-xs text-gray-500">Mercado</div>
-                        <div class="font-medium break-words">{{ $appointmentDetail->market ?? '-' }}</div>
-                    </div>
-                    <div class="p-3 rounded border border-gray-200 dark:border-gray-800">
-                        <div class="text-xs text-gray-500">Estado</div>
-                        <div class="font-medium capitalize">{{ $appointmentDetail->status ?? '-' }}</div>
-                    </div>
-
-                    <div class="p-3 rounded border border-gray-200 dark:border-gray-800 md:col-span-2">
-                        <div class="text-xs text-gray-500">Descripción</div>
-                        <div class="font-medium break-words">{{ $appointmentDetail->description ?? '-' }}</div>
-                    </div>
+                        <div class="text-xs text-gray-500">Hora de registro del camión</div>
+                        <div class="font-medium">{{ $appointmentDetail->transportist?->created_at ?? '-' }}</div>
+                    </div> 
                 </div>
 
                 <div class="p-4 rounded border border-gray-200 dark:border-gray-800">
@@ -68,22 +45,35 @@
                             <div class="text-xs text-gray-500">Código Transporte</div>
                             <div class="font-medium break-words">{{ $appointmentDetail->codigo ?? '-' }}</div>
                         </div>
+                       {{-- Empresa transporte --}}
                         <div>
-                            <div class="text-xs text-gray-500">Empresa transporte</div>
-                            <div class="font-medium break-words">{{ $appointmentDetail->transport_company ?? '-' }}</div>
-                        </div>
+                            <div class="text-xs text-gray-500">Empresa de Transporte</div>
+                            <div class="font-medium break-words">{{ $appointmentDetail->transportist?->transporte ?? '-' }}</div>
+                        </div> 
+
+                        {{-- Conductor --}}
                         <div>
-                            <div class="text-xs text-gray-500">Conductor</div>
-                            <div class="font-medium break-words">{{ $appointmentDetail->driver_name ?? '-' }}</div>
-                        </div>
+                            <div class="text-xs text-gray-500">Nombre de Transportista</div>
+                            <div class="font-medium break-words">{{ $appointmentDetail->transportist?->nombre ?? '-' }}</div>
+                        </div>  
+
+                        {{-- Cédula conductor --}}
                         <div>
                             <div class="text-xs text-gray-500">Cédula conductor</div>
-                            <div class="font-medium break-words">{{ $appointmentDetail->driver_document ?? '-' }}</div>
-                        </div>
+                            <div class="font-medium break-words">{{ $appointmentDetail->transportist?->cedula ?? '-' }}</div>
+                        </div>   
+
+                        {{-- Placa --}}
                         <div>
-                            <div class="text-xs text-gray-500">Placa</div>
-                            <div class="font-medium break-words">{{ $appointmentDetail->plate ?? '-' }}</div>
-                        </div>
+                            <div class="text-xs text-gray-500">Placa Vehículo</div>
+                            <div class="font-medium break-words">{{ $appointmentDetail->transportist?->placa_vehiculo ?? '-' }}</div>
+                        </div>  
+
+                        {{-- Placa --}}
+                        <div>
+                            <div class="text-xs text-gray-500">Teléfono Conductor</div>
+                            <div class="font-medium break-words">{{ $appointmentDetail->transportist?->celular ?? '-' }}</div>
+                        </div> 
                     </div>
                 </div>
 

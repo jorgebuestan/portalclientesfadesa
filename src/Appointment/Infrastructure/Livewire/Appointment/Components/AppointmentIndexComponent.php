@@ -90,10 +90,12 @@ class AppointmentIndexComponent extends DataTableComponent
             Column::make('Andén', 'p.name')->label(fn($record) => $record->platform_name),
             //Column::make('Código', 'appointments.codigo'),
 
+            
+            Column::make('Fecha', 'appointments.date'),
+
             Column::make('Check-In', 't.nombre') // <- columna real
                 ->label(fn($record) => $record->transportist_name ? 'Sí' : 'No'),
 
-            Column::make('Fecha', 'appointments.date'),
             Column::make('Inicio', 'appointments.start_time'),
             Column::make('Fin', 'appointments.end_time'),
 
@@ -301,6 +303,7 @@ class AppointmentIndexComponent extends DataTableComponent
                 ];
     }
 
+    /*
     public function showDetails(string $id): void
     {
         $this->appointmentDetail = Appointment::with(['platform'])->findOrFail((int)$id);
@@ -333,6 +336,40 @@ class AppointmentIndexComponent extends DataTableComponent
 
         $this->showDetailModal = true;
     }
+    */
+
+    public function showDetails(string $id): void
+{
+    // 🔹 Cargar appointment + platform + transportist
+    $this->appointmentDetail = Appointment::with([
+        'platform',
+        'transportist'
+    ])->findOrFail((int) $id);
+
+    // =========================
+    // CLIENTE (lo dejas IGUAL)
+    // =========================
+    $this->appointmentClientName = null;
+    $this->appointmentClientLastname = null;
+    $this->appointmentClientEmpresa = null;
+    $this->appointmentClientUsername = null;
+
+    if ($this->appointmentDetail->user_id) {
+
+        $user = \DB::table('users')
+            ->where('id', $this->appointmentDetail->user_id)
+            ->first();
+
+        if ($user) {
+            $this->appointmentClientName     = $user->name;
+            $this->appointmentClientLastname = $user->lastname;
+            $this->appointmentClientEmpresa  = $user->empresa;
+            $this->appointmentClientUsername = $user->username;
+        }
+    }
+
+    $this->showDetailModal = true;
+}
 
     public function closeDetailModal(): void
     {
